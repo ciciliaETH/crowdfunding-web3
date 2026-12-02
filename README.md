@@ -63,22 +63,15 @@ Bila jaringan memblokir unduhan compiler, isi variabel `SOLC_PATH` dengan jalur 
 
 ## Deploy ke Sepolia
 
-Gunakan **akun MetaMask khusus uji** yang terpisah dari akun pribadi, isi dengan SepoliaETH dari faucet. Kunci tidak disimpan di file; Hardhat menyimpannya terenkripsi di keystore:
+Panduan langkah demi langkah (MetaMask, faucet, API key Etherscan) ada di [docs/PANDUAN_SEPOLIA_MAC.md](docs/PANDUAN_SEPOLIA_MAC.md). Setelah punya akun uji bersaldo SepoliaETH dan API key Etherscan, cukup:
 
 ```bash
-npx hardhat keystore set SEPOLIA_RPC_URL      # contoh: URL Alchemy/Infura untuk Sepolia
-npx hardhat keystore set SEPOLIA_PRIVATE_KEY  # kunci privat akun uji, diketik sendiri, jangan dibagikan
-npx hardhat keystore set ETHERSCAN_API_KEY    # dari etherscan.io/myapikey
-
-npm run deploy:sepolia   # deploy + verifikasi kode sumber di Etherscan
+npm run sepolia
 ```
 
-Setelah selesai:
+Perintah itu (`scripts/sepolia.sh`) menyimpan kunci ke keystore Hardhat yang terenkripsi (hanya pada run pertama), men-deploy dan memverifikasi kontrak, membuat enam transaksi bukti (`scripts/bukti-sepolia.ts`, hasilnya di `docs/bukti-uji/sepolia-transaksi.md`), lalu mengisi `web/.env.local` dan membangun halaman web. RPC bawaan adalah RPC publik `https://ethereum-sepolia-rpc.publicnode.com`; ganti dengan `SEPOLIA_RPC_URL=<url> npm run sepolia` bila perlu.
 
-1. Catat alamat kontrak (juga tersimpan di `ignition/deployments/chain-11155111/deployed_addresses.json`) dan nomor blok deploy dari Etherscan.
-2. Bila verifikasi belum berhasil: `npx hardhat verify --network sepolia <alamat>`.
-3. Isi `web/.env.local`: `VITE_CHAIN_ID=11155111`, `VITE_CONTRACT_ADDRESS=<alamat>`, `VITE_DEPLOY_BLOCK=<blok>`.
-4. `cd web && npm run build`, lalu unggah folder `web/dist` ke hosting statis (GitHub Pages, Netlify, Vercel) atau jalankan `npm run preview` saat demo.
+Gunakan akun MetaMask khusus uji, terpisah dari akun pribadi. Kunci privat diketik sendiri di Terminal dan tidak disimpan dalam bentuk teks biasa.
 
 ## Struktur
 
@@ -88,6 +81,8 @@ contracts/mocks/                   kontrak penyerang dan penerima penolak, hanya
 test/Crowdfunding.ts               31 uji unit (UT-01 s.d. UT-20)
 ignition/modules/Crowdfunding.ts   modul deploy
 scripts/seed.ts                    data contoh untuk jaringan lokal
+scripts/sepolia.sh                 deploy Sepolia satu perintah (npm run sepolia)
+scripts/bukti-sepolia.ts           transaksi bukti di Sepolia untuk Bab 4
 scripts/export-abi.mjs             salin ABI ke web/src/lib/abi.json
 web/                               halaman web satu halaman (React + ethers)
 docs/PENGUJIAN.md                  hasil uji unit, cakupan, gas, Slither, black box

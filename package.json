@@ -13,7 +13,8 @@
     "deploy:local": "hardhat ignition deploy ignition/modules/Crowdfunding.ts --network localhost",
     "deploy:sepolia": "hardhat ignition deploy ignition/modules/Crowdfunding.ts --network sepolia --verify",
     "seed:local": "hardhat run scripts/seed.ts --network localhost",
-    "export-abi": "node scripts/export-abi.mjs"
+    "export-abi": "node scripts/export-abi.mjs",
+    "sepolia": "bash scripts/sepolia.sh"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox-mocha-ethers": "^4.0.0",

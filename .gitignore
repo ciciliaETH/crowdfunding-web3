@@ -12,3 +12,4 @@ ignition/deployments/chain-31337/
 web/dist/
 web/.env.local
 .DS_Store
+.sepolia-keystore-ok
