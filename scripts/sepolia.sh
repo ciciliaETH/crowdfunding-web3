@@ -70,8 +70,8 @@ echo "Etherscan     : https://sepolia.etherscan.io/address/$ADDRESS#code"
 
 # --- 4. transaksi bukti ---------------------------------------------------
 say "4/5 Membuat transaksi bukti (sekitar 5 menit, ketik kata sandi keystore lagi)"
-npx hardhat run scripts/bukti-sepolia.ts --network sepolia | tee /tmp/bukti-sepolia.log
-DEPLOY_BLOCK=$(grep -o 'DEPLOY_BLOCK=[0-9]*' /tmp/bukti-sepolia.log | cut -d= -f2 || echo 0)
+npx hardhat run scripts/bukti-sepolia.ts --network sepolia
+DEPLOY_BLOCK=$(node -p 'require("./docs/bukti-uji/sepolia-transaksi.json").blokDeploy || 0')
 
 # --- 5. konfigurasi web ---------------------------------------------------
 say "5/5 Menyiapkan halaman web"
