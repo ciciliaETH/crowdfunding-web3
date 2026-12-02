@@ -1,0 +1,28 @@
+Multiple frameworks detected: solc, Solc-json. Using solc (highest priority). Use --compile-force-framework to override.
+INFO:Detectors:
+Detector: arbitrary-send-eth
+Crowdfunding._send(address,uint256) (contracts/Crowdfunding.sol#261-264) sends eth to arbitrary user
+	Dangerous calls:
+	- (ok,None) = address(to).call{value: amount}() (contracts/Crowdfunding.sol#262)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#functions-that-send-ether-to-arbitrary-destinations
+INFO:Detectors:
+Detector: timestamp
+Crowdfunding.createCampaign(address,address,uint16,uint256,uint64,string,string) (contracts/Crowdfunding.sol#137-170) uses timestamp for comparisons
+	Dangerous comparisons:
+	- deadline <= block.timestamp || deadline > block.timestamp + MAX_DURATION (contracts/Crowdfunding.sol#147)
+Crowdfunding.donate(uint256) (contracts/Crowdfunding.sol#173-183) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > c.deadline (contracts/Crowdfunding.sol#177)
+Crowdfunding.refund(uint256) (contracts/Crowdfunding.sol#209-226) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp <= c.deadline || c.raised >= c.target (contracts/Crowdfunding.sol#212)
+Crowdfunding.phaseOf(uint256) (contracts/Crowdfunding.sol#241-248) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > c.deadline (contracts/Crowdfunding.sol#246)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Detectors:
+Detector: low-level-calls
+Low level call in Crowdfunding._send(address,uint256) (contracts/Crowdfunding.sol#261-264):
+	- (ok,None) = address(to).call{value: amount}() (contracts/Crowdfunding.sol#262)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+INFO:Slither:contracts/Crowdfunding.sol analyzed (3 contracts with 102 detectors), 6 result(s) found
