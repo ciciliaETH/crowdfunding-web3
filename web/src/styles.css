@@ -2158,3 +2158,63 @@ code,
   column-gap: 12px;
 }
 
+
+.one__right {
+  padding-bottom: 12px;
+}
+
+/* laptop dengan layar pendek (misalnya 1470×746 setelah bilah peramban) */
+@media (min-width: 901px) and (max-height: 820px) {
+  .one__main {
+    padding-top: 16px;
+    padding-bottom: 12px;
+  }
+  .panel__title {
+    font-size: clamp(26px, 2.5vw, 36px);
+    margin-bottom: 8px;
+  }
+  .panel__desc {
+    font-size: 15px;
+    margin-bottom: 12px;
+  }
+  .panel .big {
+    font-size: clamp(26px, 2.6vw, 36px);
+  }
+  .panel__fine {
+    margin: 6px 0 10px;
+  }
+  .panel .act__section {
+    padding: 10px 0;
+  }
+  .panel .act .btn {
+    margin-top: 8px;
+  }
+  .split div {
+    padding: 4px 0;
+  }
+}
+
+@media (min-width: 901px) and (max-height: 820px) {
+  .one .foot .fine {
+    margin: 0 auto;
+  }
+  .one .foot {
+    padding: 8px 0;
+  }
+  .one .foot > * {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  .panel .act .field input {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .panel .act .chips button {
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+  .panel .act .btn {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+}

@@ -9,7 +9,7 @@ Naufal meminta halaman hanya berisi satu kampanye, yaitu donasi buku, dengan gam
 | Kiri | Gambar sampul pojok baca (rak buku, papan "Taman Baca RW 05", tikar), digambar dari kode SVG; di bawahnya tiga transaksi terbaru kampanye itu dengan tautan hash dan tautan "Semua di Etherscan" |
 | Kanan | Nomor, status, tenggat, judul, cerita singkat, bilah kemajuan, terkumpul/target, satu baris rincian (jumlah donatur, biaya operasional, dana cair hanya bila target penuh), lalu kotak donasi bertahap |
 
-Di layar laptop (tinggi minimal 640 px dan lebar di atas 900 px) halaman dikunci setinggi layar. Bila isi kolom kanan bertambah, misalnya saat tombol "Cairkan ke penerima" tampil bagi pembuat kampanye, hanya kolom itu yang bisa digulir. Di ponsel halaman tetap bisa digulir karena isi tidak mungkin muat: gambar di atas, lalu kampanye dan kotak donasi, lalu donasi terbaru.
+Di layar laptop (tinggi minimal 640 px dan lebar di atas 900 px) halaman dikunci setinggi layar. Pada layar laptop yang pendek (tinggi 820 px ke bawah, misalnya 1470×746 setelah bilah peramban) judul, angka, dan jarak antarbagian diperkecil supaya tetap muat. Bila isi kolom kanan bertambah, misalnya saat tombol "Cairkan ke penerima" tampil bagi pembuat kampanye, hanya kolom itu yang bisa digulir. Di ponsel halaman tetap bisa digulir karena isi tidak mungkin muat: gambar di atas, lalu kampanye dan kotak donasi, lalu donasi terbaru.
 
 Kampanye yang tampil di Sepolia adalah No. 007 "Rak dan buku untuk taman baca RW 05". Kampanye lain, termasuk No. 001–003 yang dirujuk Bab 4, dibuka dengan alamat `?kampanye=N`. Tombol cairkan dan tarik kembali tetap ada dan hanya tampil bagi yang berhak.
 

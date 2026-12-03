@@ -164,10 +164,7 @@ export function CampaignPanel({
                 <dd className="mono">{eth(fee, 6)} ETH</dd>
               </div>
             </dl>
-            <p className="fine">
-              Dihitung oleh smart contract dari dana yang terkumpul. Biaya lebih dari 10% ditolak kontrak, dan dana hanya bisa
-              cair bila target penuh.
-            </p>
+            <p className="fine">Dihitung smart contract dari dana terkumpul; biaya di atas 10% ditolak kontrak.</p>
           </details>
         )}
       </div>
