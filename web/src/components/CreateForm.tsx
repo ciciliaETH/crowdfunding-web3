@@ -31,11 +31,11 @@ export function CreateForm({ wallet, run, busy }: { wallet: Wallet; run: Run; bu
   function validate() {
     const e: Errors = {};
     const t = title.trim();
-    if (t.length === 0) e.title = "Judul wajib diisi.";
-    else if (new TextEncoder().encode(t).length > 80) e.title = "Judul paling panjang 80 karakter.";
-    if (new TextEncoder().encode(description).length > 1000) e.description = "Deskripsi paling panjang 1.000 karakter.";
-    if (!isAddress(beneficiary.trim())) e.beneficiary = "Alamat Ethereum tidak valid (0x… 40 karakter heksadesimal).";
-    else if (/^0x0{40}$/i.test(beneficiary.trim())) e.beneficiary = "Alamat nol tidak dapat menerima dana.";
+    if (t.length === 0) e.title = "Nama kampanye wajib diisi.";
+    else if (new TextEncoder().encode(t).length > 80) e.title = "Nama kampanye maksimal 80 karakter.";
+    if (new TextEncoder().encode(description).length > 1000) e.description = "Cerita singkat maksimal 1.000 karakter.";
+    if (!isAddress(beneficiary.trim())) e.beneficiary = "Alamat ini tidak valid. Alamat wallet diawali 0x dan diikuti 40 karakter.";
+    else if (/^0x0{40}$/i.test(beneficiary.trim())) e.beneficiary = "Alamat nol tidak bisa menerima dana.";
 
     let targetWei = 0n;
     try {
@@ -43,15 +43,15 @@ export function CreateForm({ wallet, run, busy }: { wallet: Wallet; run: Run; bu
     } catch {
       /* ditangani di bawah */
     }
-    if (targetWei <= 0n) e.target = "Target harus angka lebih dari 0.";
+    if (targetWei <= 0n) e.target = "Target harus berupa angka lebih dari 0.";
 
     const deadlineTs = Math.floor(new Date(deadline).getTime() / 1000);
     const now = Math.floor(Date.now() / 1000);
-    if (!deadlineTs || deadlineTs <= now + 60) e.deadline = "Tenggat harus di masa depan.";
+    if (!deadlineTs || deadlineTs <= now + 60) e.deadline = "Tenggat harus setelah hari ini.";
     else if (deadlineTs > now + 365 * 86400) e.deadline = "Tenggat paling lama 365 hari dari sekarang.";
 
-    if (Number.isNaN(feeNum) || feeNum < 0 || feeBps > MAX_FEE_BPS) e.fee = "Biaya operasional 0 sampai 10%.";
-    if (feeBps > 0 && !isAddress(opsWallet.trim())) e.opsWallet = "Biaya di atas 0% memerlukan alamat dompet operasional.";
+    if (Number.isNaN(feeNum) || feeNum < 0 || feeBps > MAX_FEE_BPS) e.fee = "Potongan operasional hanya boleh 0 sampai 10.";
+    if (feeBps > 0 && !isAddress(opsWallet.trim())) e.opsWallet = "Potongan di atas 0% perlu alamat wallet operasional.";
 
     setErrors(e);
     return Object.keys(e).length === 0 ? { targetWei, deadlineTs } : null;
@@ -61,7 +61,7 @@ export function CreateForm({ wallet, run, busy }: { wallet: Wallet; run: Run; bu
     ev.preventDefault();
     const ok = validate();
     if (!ok) return;
-    const done = await run(`Membuka kampanye "${title.trim()}"`, async () =>
+    const done = await run(`Menerbitkan kampanye "${title.trim()}"`, async () =>
       (await getSignerContract()).createCampaign(
         beneficiary.trim(),
         feeBps > 0 ? opsWallet.trim() : "0x0000000000000000000000000000000000000000",
@@ -86,25 +86,25 @@ export function CreateForm({ wallet, run, busy }: { wallet: Wallet; run: Run; bu
   return (
     <form className="form-slip" onSubmit={submit} noValidate>
       <div className="form-slip__grid">
-        <Field no="1" label="Judul kampanye" error={errors.title} wide>
-          <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} placeholder="Pengadaan buku untuk taman baca" />
+        <Field no="1" label="Nama kampanye" error={errors.title} wide>
+          <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} placeholder="Buku cerita untuk taman baca RW 05" />
         </Field>
-        <Field no="2" label="Keterangan singkat" hint="Opsional. Tersimpan permanen di blockchain; jangan tulis data pribadi." error={errors.description} wide>
+        <Field no="2" label="Cerita singkat" hint="Opsional. Tulisan ini tersimpan permanen dan bisa dibaca siapa saja, jadi jangan cantumkan nama lengkap, nomor HP, atau alamat rumah." error={errors.description} wide>
           <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} maxLength={1000} />
         </Field>
-        <Field no="3" label="Alamat penerima manfaat" hint="Dana bersih dikirim langsung ke alamat ini." error={errors.beneficiary} wide>
+        <Field no="3" label="Alamat wallet penerima" hint="Dana bersih masuk ke alamat ini. Periksa dua kali, karena alamat tidak bisa diganti setelah terbit." error={errors.beneficiary} wide>
           <input className="mono" value={beneficiary} onChange={(e) => setBeneficiary(e.target.value)} placeholder="0x…" spellCheck={false} />
         </Field>
-        <Field no="4" label="Target (ETH uji)" error={errors.target}>
+        <Field no="4" label="Target (ETH testnet)" error={errors.target}>
           <input inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="0,5" />
         </Field>
         <Field no="5" label="Tenggat" error={errors.deadline}>
           <input type="datetime-local" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
         </Field>
-        <Field no="6" label="Biaya operasional (%)" hint="Maksimal 10%. Isi 0 untuk kampanye bencana." error={errors.fee}>
+        <Field no="6" label="Potongan operasional (%)" hint="0 sampai 10. Isi 0 untuk kampanye bencana." error={errors.fee}>
           <input inputMode="decimal" value={fee} onChange={(e) => setFee(e.target.value)} />
         </Field>
-        <Field no="7" label="Dompet operasional" hint="Hanya diperlukan bila biaya di atas 0%." error={errors.opsWallet}>
+        <Field no="7" label="Wallet operasional" hint="Wajib diisi bila potongan lebih dari 0%." error={errors.opsWallet}>
           <input
             className="mono"
             value={opsWallet}
@@ -117,11 +117,11 @@ export function CreateForm({ wallet, run, busy }: { wallet: Wallet; run: Run; bu
       </div>
       <div className="form-slip__foot">
         <p className="fine">
-          Setelah dibuka, target, tenggat, penerima manfaat, dan persentase biaya tidak dapat diubah oleh siapa pun, termasuk pembuat
-          kampanye.
+          Setelah terbit, nama, target, tenggat, penerima, dan potongan tidak bisa diubah oleh siapa pun, termasuk Anda sebagai
+          penggalang.
         </p>
         <button className="btn btn--primary" type="submit" disabled={!canAct}>
-          Buka kampanye
+          Terbitkan kampanye
         </button>
       </div>
     </form>

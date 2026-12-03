@@ -3,7 +3,7 @@
 // docs/bukti-uji/sepolia-transaksi.md dan .json.
 //
 // Dipanggil oleh scripts/sepolia.sh setelah kontrak di-deploy. Semua transaksi
-// dikirim dari akun deploy. Total ETH uji yang dipakai sekitar 0,003 + gas.
+// dikirim dari akun deploy. Total ETH testnet yang dipakai sekitar 0,003 + gas.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { network } from "hardhat";
 
@@ -78,8 +78,8 @@ if (existsSync(journal)) {
   }
 }
 
-// Alamat penerima manfaat dan dompet operasional dibuat acak supaya terlihat
-// terpisah dari pembuat kampanye di Etherscan. ETH uji yang terkirim ke sana
+// Alamat penerima manfaat dan wallet operasional dibuat acak supaya terlihat
+// terpisah dari pembuat kampanye di Etherscan. ETH testnet yang terkirim ke sana
 // tidak dapat ditarik kembali (jumlahnya sangat kecil dan tidak bernilai).
 const beneficiary = ethers.Wallet.createRandom().address;
 const ops = ethers.Wallet.createRandom().address;
@@ -119,7 +119,7 @@ const out = {
   blokDeploy: deployBlock,
   akunPengirim: signer.address,
   penerimaManfaatUji: beneficiary,
-  dompetOperasionalUji: ops,
+  walletOperasionalUji: ops,
   kampanye: { A: idA.toString(), B: idB.toString() },
   transaksi: rows,
 };
@@ -132,9 +132,9 @@ const md = [
   "",
   `Kontrak: [${address}](${out.etherscanKontrak}) (blok deploy ${deployBlock || "lihat Etherscan"})`,
   `Pengirim semua transaksi: \`${signer.address}\``,
-  `Penerima manfaat uji: \`${beneficiary}\`, dompet operasional uji: \`${ops}\``,
+  `Penerima manfaat uji: \`${beneficiary}\`, wallet operasional uji: \`${ops}\``,
   "",
-  "| Langkah | Fungsi | Hash transaksi | Blok | gasUsed | Harga gas (gwei) | Biaya (ETH uji) |",
+  "| Langkah | Fungsi | Hash transaksi | Blok | gasUsed | Harga gas (gwei) | Biaya (ETH testnet) |",
   "|---|---|---|---|---|---|---|",
   ...rows.map((r) => `| ${r.langkah} | \`${r.fungsi}\` | [${r.hash.slice(0, 12)}…](${r.etherscan}) | ${r.blok} | ${r.gasUsed} | ${r.hargaGasGwei} | ${r.biayaEth} |`),
   "",

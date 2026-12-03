@@ -44,7 +44,7 @@ export type Campaign = {
 };
 
 export type LedgerEntry = {
-  kind: "Dibuat" | "Donasi" | "Dicairkan" | "Dikembalikan";
+  kind: "Dibuka" | "Donasi" | "Dicairkan" | "Dikembalikan";
   campaignId: bigint;
   actor: string; // donatur, penerima manfaat, atau pembuat
   amount: bigint;
@@ -56,7 +56,7 @@ export type LedgerEntry = {
   timestamp?: number;
 };
 
-/** Provider baca-saja: dipakai pengunjung yang belum menghubungkan dompet. */
+/** Provider baca-saja: dipakai pengunjung yang belum menyambungkan wallet. */
 export const readProvider = new JsonRpcProvider(RPC_URL, CHAIN_ID, { staticNetwork: true });
 
 export function getContract(runner: ContractRunner = readProvider): Contract {
@@ -133,7 +133,7 @@ export async function fetchLedger(campaignId?: bigint): Promise<LedgerEntry[]> {
 
   const entries: LedgerEntry[] = [
     ...created.map((l) => ({
-      kind: "Dibuat" as const,
+      kind: "Dibuka" as const,
       campaignId: args(l).id,
       actor: args(l).creator,
       amount: args(l).target,
@@ -179,7 +179,7 @@ export async function fetchLedger(campaignId?: bigint): Promise<LedgerEntry[]> {
 }
 
 // ---------------------------------------------------------------------------
-// Dompet
+// Wallet
 // ---------------------------------------------------------------------------
 
 export function hasWallet(): boolean {
@@ -187,14 +187,14 @@ export function hasWallet(): boolean {
 }
 
 export async function getSignerContract(): Promise<Contract> {
-  if (!window.ethereum) throw new Error("Dompet tidak ditemukan");
+  if (!window.ethereum) throw new Error("Wallet tidak ditemukan. Pasang MetaMask dulu.");
   const provider = new BrowserProvider(window.ethereum);
   const signer = await provider.getSigner();
   return getContract(signer);
 }
 
 export async function requestAccounts(): Promise<string[]> {
-  if (!window.ethereum) throw new Error("Dompet tidak ditemukan");
+  if (!window.ethereum) throw new Error("Wallet tidak ditemukan. Pasang MetaMask dulu.");
   return (await window.ethereum.request({ method: "eth_requestAccounts" })) as string[];
 }
 
@@ -209,7 +209,7 @@ export async function switchToTargetChain(): Promise<void> {
   try {
     await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CHAIN.chainIdHex }] });
   } catch (err) {
-    // 4902: jaringan belum ditambahkan ke dompet
+    // 4902: jaringan belum ditambahkan ke wallet
     if ((err as { code?: number }).code === 4902) {
       await window.ethereum.request({
         method: "wallet_addEthereumChain",
@@ -234,22 +234,22 @@ export async function switchToTargetChain(): Promise<void> {
 // ---------------------------------------------------------------------------
 
 const ERROR_TEXT: Record<string, string> = {
-  InvalidTarget: "Target dana harus lebih dari 0.",
-  InvalidDeadline: "Tenggat harus di masa depan dan paling lama 365 hari dari sekarang.",
-  InvalidBeneficiary: "Alamat penerima manfaat tidak boleh kosong.",
-  InvalidOpsWallet: "Biaya operasional di atas 0% memerlukan alamat dompet operasional.",
-  FeeTooHigh: "Biaya operasional paling tinggi 10%.",
-  InvalidTitle: "Judul wajib diisi, paling panjang 80 karakter.",
-  DescriptionTooLong: "Deskripsi paling panjang 1.000 karakter.",
+  InvalidTarget: "Target harus lebih dari 0.",
+  InvalidDeadline: "Tenggat harus setelah hari ini dan paling lama 365 hari dari sekarang.",
+  InvalidBeneficiary: "Alamat penerima tidak boleh kosong.",
+  InvalidOpsWallet: "Potongan di atas 0% perlu alamat wallet operasional.",
+  FeeTooHigh: "Potongan operasional paling banyak 10%.",
+  InvalidTitle: "Nama kampanye wajib diisi, maksimal 80 karakter.",
+  DescriptionTooLong: "Cerita singkat maksimal 1.000 karakter.",
   CampaignNotFound: "Kampanye tidak ditemukan.",
   ZeroDonation: "Jumlah donasi harus lebih dari 0.",
-  CampaignEnded: "Tenggat kampanye sudah lewat.",
-  CampaignNotActive: "Kampanye sudah tidak aktif.",
-  NotCreator: "Hanya pembuat kampanye yang dapat mencairkan dana.",
-  TargetNotReached: "Target belum tercapai.",
-  RefundNotAvailable: "Pengembalian dana hanya tersedia bila tenggat lewat dan target tidak tercapai.",
-  NothingToRefund: "Alamat ini tidak memiliki donasi yang dapat dikembalikan.",
-  TransferFailed: "Pengiriman ETH ke alamat tujuan gagal.",
+  CampaignEnded: "Tenggat kampanye ini sudah lewat.",
+  CampaignNotActive: "Kampanye ini sudah selesai, jadi tidak menerima transaksi lagi.",
+  NotCreator: "Hanya penggalang kampanye ini yang bisa mencairkan dana.",
+  TargetNotReached: "Target belum penuh, jadi dana belum bisa dicairkan.",
+  RefundNotAvailable: "Donasi baru bisa ditarik kembali bila tenggat sudah lewat dan target tidak penuh.",
+  NothingToRefund: "Wallet ini tidak punya donasi yang bisa ditarik di kampanye ini.",
+  TransferFailed: "Kontrak gagal mengirim ETH ke alamat tujuan. Transaksi dibatalkan.",
 };
 
 export function explainError(err: unknown): string {
@@ -262,12 +262,12 @@ export function explainError(err: unknown): string {
     message?: string;
   };
   if (e.code === "ACTION_REJECTED" || e.code === 4001 || e.info?.error?.code === 4001) {
-    return "Transaksi dibatalkan di dompet.";
+    return "Anda membatalkan transaksi di MetaMask. Tidak ada yang terkirim.";
   }
   const name = e.revert?.name ?? decodeName(e.data) ?? decodeName(e.info?.error?.data);
   if (name && ERROR_TEXT[name]) return ERROR_TEXT[name];
-  if (e.code === "INSUFFICIENT_FUNDS") return "Saldo ETH uji tidak cukup untuk jumlah dan biaya gas.";
-  return e.shortMessage ?? e.message ?? "Terjadi kesalahan yang tidak dikenal.";
+  if (e.code === "INSUFFICIENT_FUNDS") return "Saldo ETH testnet tidak cukup untuk jumlah ini ditambah biaya gas.";
+  return e.shortMessage ?? e.message ?? "Ada kesalahan yang tidak dikenali. Coba lagi sebentar lagi.";
 }
 
 function decodeName(data: unknown): string | undefined {

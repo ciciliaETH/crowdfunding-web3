@@ -95,4 +95,4 @@ Versi lama (React 16 + web3.js, kontrak `Funding` satu kampanye di Goerli) ada d
 
 ## Batasan
 
-ETH uji Sepolia tidak bernilai uang. Aset kripto bukan alat pembayaran yang sah di Indonesia, dan penggalangan donasi publik memerlukan izin PUB; keduanya di luar cakupan prototipe. Data di blockchain bersifat publik dan permanen, maka formulir mengingatkan pengguna agar tidak menulis data pribadi.
+ETH testnet Sepolia tidak bernilai uang. Aset kripto bukan alat pembayaran yang sah di Indonesia, dan penggalangan donasi publik memerlukan izin PUB; keduanya di luar cakupan prototipe. Data di blockchain bersifat publik dan permanen, maka formulir mengingatkan pengguna agar tidak menulis data pribadi.

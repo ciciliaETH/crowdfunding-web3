@@ -52,7 +52,7 @@ export function CampaignLedger({
               <span className="ledger__title">
                 <strong>{c.title}</strong>
                 <small>
-                  untuk <span className="mono">{c.beneficiary.slice(0, 6)}…{c.beneficiary.slice(-4)}</span> · biaya{" "}
+                  penerima <span className="mono">{c.beneficiary.slice(0, 6)}…{c.beneficiary.slice(-4)}</span> · potongan{" "}
                   {bpsToPercent(c.feeBps)}
                 </small>
               </span>
@@ -132,14 +132,14 @@ function CampaignDetail({
   function validAmount(): bigint | null {
     const v = amount.trim().replace(",", ".");
     if (!/^\d*\.?\d+$/.test(v)) {
-      setAmountError("Isi jumlah dalam angka, misalnya 0.05");
+      setAmountError("Tulis jumlahnya dalam angka, misalnya 0,05.");
       return null;
     }
     let wei: bigint;
     try {
       wei = parseEther(v);
     } catch {
-      setAmountError("Paling banyak 18 angka di belakang koma.");
+      setAmountError("Maksimal 18 angka di belakang koma.");
       return null;
     }
     if (wei === 0n) {
@@ -154,7 +154,7 @@ function CampaignDetail({
     e.preventDefault();
     const wei = validAmount();
     if (wei === null) return;
-    const ok = await run(`Donasi ${eth(wei, 6)} ETH ke kampanye #${c.id}`, async () =>
+    const ok = await run(`Mengirim donasi ${eth(wei, 6)} ETH ke kampanye #${c.id}`, async () =>
       (await getSignerContract()).donate(c.id, { value: wei }),
     );
     if (ok) setAmount("");
@@ -193,20 +193,20 @@ function CampaignDetail({
           <caption>Pihak yang tercatat di kontrak</caption>
           <tbody>
             <tr>
-              <th scope="row">Pembuat kampanye</th>
+              <th scope="row">Penggalang</th>
               <td>
                 <Addr value={c.creator} />
               </td>
             </tr>
             <tr>
-              <th scope="row">Penerima manfaat</th>
+              <th scope="row">Penerima dana</th>
               <td>
                 <Addr value={c.beneficiary} />
               </td>
             </tr>
             <tr>
-              <th scope="row">Dompet operasional</th>
-              <td>{c.feeBps > 0 ? <Addr value={c.opsWallet} /> : <span className="muted">tidak ada (biaya 0%)</span>}</td>
+              <th scope="row">Wallet operasional</th>
+              <td>{c.feeBps > 0 ? <Addr value={c.opsWallet} /> : <span className="muted">tidak ada (potongan 0%)</span>}</td>
             </tr>
             <tr>
               <th scope="row">Dibuka · tenggat</th>
@@ -234,30 +234,30 @@ function CampaignDetail({
                 <dd className="mono">{eth(c.raised - c.refunded, 6)} ETH</dd>
               </div>
             </dl>
-            <p className="fine">Kampanye gagal tidak dapat dicairkan. Setiap donatur menarik donasinya sendiri.</p>
+            <p className="fine">Kampanye yang gagal tidak bisa dicairkan. Uangnya tetap di kontrak sampai tiap donatur menariknya sendiri.</p>
           </div>
         ) : (
           <div className="slip__section">
-            <h4>{c.phase === Phase.Withdrawn ? "Rincian pencairan" : "Rincian bila dicairkan sekarang"}</h4>
+            <h4>{c.phase === Phase.Withdrawn ? "Hasil pencairan" : "Kalau dicairkan sekarang"}</h4>
             <dl className="split">
               <div>
-                <dt>Ke penerima manfaat</dt>
+                <dt>Ke penerima</dt>
                 <dd className="mono">{eth(net, 6)} ETH</dd>
               </div>
               <div>
-                <dt>Biaya operasional ({bpsToPercent(c.feeBps)})</dt>
+                <dt>Potongan operasional ({bpsToPercent(c.feeBps)})</dt>
                 <dd className="mono">{eth(fee, 6)} ETH</dd>
               </div>
             </dl>
-            <p className="fine">Pembagian dihitung oleh kontrak, bukan oleh situs ini. Batas biaya 10% tidak dapat dilampaui.</p>
+            <p className="fine">Pembagian ini dihitung kontrak, bukan situs. Potongan lebih dari 10% tidak mungkin terjadi.</p>
           </div>
         )}
 
         {canDonate && (
           <form className="slip__section" onSubmit={donate} noValidate>
-            <h4>Berdonasi</h4>
+            <h4>Ikut berdonasi</h4>
             <label className="field">
-              <span>Jumlah (ETH uji)</span>
+              <span>Jumlah (ETH testnet)</span>
               <input
                 inputMode="decimal"
                 autoComplete="off"
@@ -278,8 +278,8 @@ function CampaignDetail({
             <button className="btn btn--primary" type="submit" disabled={!canAct}>
               Kirim donasi
             </button>
-            {!wallet.account && <p className="fine">Hubungkan dompet untuk berdonasi.</p>}
-            {wallet.wrongChain && <p className="fine">Pindahkan dompet ke jaringan {CHAIN.name}.</p>}
+            {!wallet.account && <p className="fine">Sambungkan wallet dulu untuk berdonasi.</p>}
+            {wallet.wrongChain && <p className="fine">Wallet Anda masih di network lain. Pindah ke {CHAIN.name} lewat tombol di atas.</p>}
           </form>
         )}
 
@@ -288,14 +288,14 @@ function CampaignDetail({
             <h4>Pencairan</h4>
             <p className="fine">
               {isCreator
-                ? "Target tercapai. Dana dikirim langsung ke penerima manfaat, bukan ke dompet Anda."
-                : "Hanya pembuat kampanye yang dapat memicu pencairan."}
+                ? "Target sudah penuh. Saat dicairkan, ETH langsung dikirim ke penerima, tidak lewat wallet Anda."
+                : "Hanya penggalang kampanye ini yang bisa mencairkan dana."}
             </p>
             <button
               className="btn"
               type="button"
               disabled={!canAct || !isCreator}
-              onClick={() => run(`Pencairan kampanye #${c.id}`, async () => (await getSignerContract()).withdraw(c.id))}
+              onClick={() => run(`Mencairkan dana kampanye #${c.id}`, async () => (await getSignerContract()).withdraw(c.id))}
             >
               Cairkan dana
             </button>
@@ -304,18 +304,18 @@ function CampaignDetail({
 
         {c.phase === Phase.Failed && (
           <div className="slip__section">
-            <h4>Pengembalian dana</h4>
+            <h4>Tarik kembali donasi</h4>
             <p className="fine">
-              Tenggat lewat dan target tidak tercapai. Donasi Anda di kampanye ini:{" "}
+              Tenggat sudah lewat dan target tidak penuh. Donasi Anda di kampanye ini:{" "}
               <strong className="mono">{eth(myContribution, 6)} ETH</strong>
             </p>
             <button
               className="btn"
               type="button"
               disabled={!canAct || myContribution === 0n}
-              onClick={() => run(`Pengembalian dana kampanye #${c.id}`, async () => (await getSignerContract()).refund(c.id))}
+              onClick={() => run(`Menarik donasi dari kampanye #${c.id}`, async () => (await getSignerContract()).refund(c.id))}
             >
-              Tarik kembali donasi
+              Tarik donasi saya
             </button>
           </div>
         )}
@@ -323,13 +323,13 @@ function CampaignDetail({
         {c.phase === Phase.Withdrawn && (
           <div className="slip__section">
             <h4>Selesai</h4>
-            <p className="fine">Dana sudah dicairkan. Bukti pembagian ada di riwayat transaksi di samping.</p>
+            <p className="fine">Dana sudah dikirim ke penerima. Buktinya ada di riwayat transaksi kampanye ini.</p>
           </div>
         )}
 
         {wallet.account && myContribution > 0n && c.phase !== Phase.Failed && (
           <p className="fine slip__mine">
-            Donasi Anda di sini: <strong className="mono">{eth(myContribution, 6)} ETH</strong>
+            Donasi Anda di kampanye ini: <strong className="mono">{eth(myContribution, 6)} ETH</strong>
           </p>
         )}
       </aside>
@@ -341,7 +341,7 @@ function History({ entries }: { entries: LedgerEntry[] }) {
   if (entries.length === 0) return null;
   return (
     <div className="history">
-      <h4>Riwayat transaksi kampanye ini</h4>
+      <h4>Riwayat kampanye ini</h4>
       <table className="journal">
         <thead>
           <tr>
@@ -363,7 +363,7 @@ function History({ entries }: { entries: LedgerEntry[] }) {
                 <Addr value={e.actor} />
               </td>
               <td data-label="ETH" className="num mono">
-                {e.kind === "Dibuat" ? <span className="muted">target {eth(e.amount)}</span> : eth(e.amount, 6)}
+                {e.kind === "Dibuka" ? <span className="muted">target {eth(e.amount)}</span> : eth(e.amount, 6)}
                 {e.fee !== undefined && e.fee > 0n && <small className="muted"> + biaya {eth(e.fee, 6)}</small>}
               </td>
               <td data-label="Hash">

@@ -16,7 +16,7 @@ Perintah: `npm test` (berkas `test/Crowdfunding.ts`). Hasil: **31 dari 31 kasus 
 | UT-03b | Tenggat lebih dari 365 hari | Ditolak `InvalidDeadline` | Lulus |
 | UT-04 | Biaya 1.001 bps; biaya tepat 1.000 bps | 1.001 ditolak `FeeTooHigh(1001, 1000)`; 1.000 diterima | Lulus |
 | UT-05 | Penerima manfaat alamat nol | Ditolak `InvalidBeneficiary` | Lulus |
-| UT-05b | Biaya > 0 tanpa dompet operasional; biaya 0 dengan dompet terisi | Ditolak `InvalidOpsWallet`; bila biaya 0, dompet disimpan sebagai alamat nol | Lulus |
+| UT-05b | Biaya > 0 tanpa wallet operasional; biaya 0 dengan wallet terisi | Ditolak `InvalidOpsWallet`; bila biaya 0, wallet disimpan sebagai alamat nol | Lulus |
 | UT-05c | Judul kosong, judul 81 karakter, deskripsi 1.001 karakter | Ditolak `InvalidTitle` / `DescriptionTooLong` | Lulus |
 | UT-06 | Donasi valid berulang dari dua donatur | `raised`, kontribusi per alamat, dan saldo kontrak bertambah tepat; event `Donated` | Lulus |
 | UT-07 | Donasi 0 ETH | Ditolak `ZeroDonation` | Lulus |
@@ -25,7 +25,7 @@ Perintah: `npm test` (berkas `test/Crowdfunding.ts`). Hasil: **31 dari 31 kasus 
 | UT-09 | Donasi ke ID 99 dan ID 0 | Ditolak `CampaignNotFound` | Lulus |
 | UT-10 | `withdraw` oleh akun asing dan oleh penerima manfaat | Ditolak `NotCreator` | Lulus |
 | UT-11 | `withdraw` saat terkumpul 1,99 dari 2 ETH | Ditolak `TargetNotReached` | Lulus |
-| UT-12 | `withdraw` 2 ETH dengan biaya 5% | Penerima manfaat +1,9 ETH, dompet operasional +0,1 ETH, kontrak −2 ETH, event `Withdrawn`, status `Withdrawn` | Lulus |
+| UT-12 | `withdraw` 2 ETH dengan biaya 5% | Penerima manfaat +1,9 ETH, wallet operasional +0,1 ETH, kontrak −2 ETH, event `Withdrawn`, status `Withdrawn` | Lulus |
 | UT-12b | `withdraw` dengan biaya 0% | Seluruh dana ke penerima manfaat | Lulus |
 | UT-12c | `withdraw` setelah tenggat bila target tercapai | Diterima | Lulus |
 | UT-13 | `withdraw` kedua kali | Ditolak `CampaignNotActive` | Lulus |
@@ -93,21 +93,24 @@ Tidak ada temuan High yang belum ditangani.
 
 ## 5. Black box (antarmuka, jaringan lokal)
 
-Dijalankan otomatis dengan Playwright (Chromium) terhadap halaman web yang tersambung ke node Hardhat lokal. Dompet disimulasikan dengan penyedia EIP-1193 sederhana yang meneruskan permintaan ke node lokal, **bukan MetaMask**. Tangkapan layar: `docs/bukti-uji/black-box-lokal/`.
+Dijalankan otomatis dengan Playwright (Chromium) terhadap halaman web yang tersambung ke node Hardhat lokal. Wallet disimulasikan dengan penyedia EIP-1193 sederhana yang meneruskan permintaan ke node lokal, **bukan MetaMask**. Tangkapan layar: `docs/bukti-uji/black-box-lokal/`.
 
 | No | Fitur | Masukan / skenario | Hasil yang diharapkan | Hasil sistem | Kesimpulan |
 |---|---|---|---|---|---|
 | 1 | Donasi | Jumlah 0 | Ditolak di formulir | Pesan "Jumlah donasi harus lebih dari 0.", tidak ada transaksi | Sesuai |
-| 2 | Donasi | 0,25 ETH ke kampanye #4 (aktif) | Transaksi tercatat, angka bertambah | "Tercatat di blok 17", terkumpul naik, baris baru di riwayat | Sesuai |
-| 3 | Pencairan | Akun donatur (bukan pembuat) membuka kampanye yang target tercapai | Tidak dapat mencairkan | Tombol "Cairkan dana" nonaktif, keterangan "Hanya pembuat kampanye yang dapat memicu pencairan." | Sesuai |
-| 4 | Pencairan | Akun pembuat, kampanye #3 target tercapai | Dana cair ke penerima manfaat | "Tercatat di blok 18", status menjadi DICAIRKAN | Sesuai |
-| 5 | Refund | Donatur kampanye gagal #1 | Donasi kembali | "Tercatat di blok 19", baris "Dikembalikan" di riwayat | Sesuai |
-| 6 | Refund | Donatur yang sama mencoba lagi | Tidak dapat menarik lagi | Donasi tercatat 0 ETH, tombol nonaktif | Sesuai |
-| 7 | Buat kampanye | Semua kolom salah (judul kosong, alamat `0x123`, target 0, biaya 12%) | Ditolak per kolom | Pesan galat di kolom 1, 3, 4, 6, 7; tidak ada transaksi | Sesuai |
-| 8 | Buat kampanye | Data valid, biaya 7,5% | Kampanye baru muncul | "Tercatat di blok 20", kampanye #005 muncul di urutan teratas | Sesuai |
-| 9 | Pesan galat kontrak | Memanggil kontrak langsung melewati validasi formulir: donasi ke kampanye gagal, `withdraw` sebelum target, `refund` kampanye aktif, donasi ke ID 99, biaya 15% | Pesan bahasa Indonesia sesuai custom error | "Kampanye sudah tidak aktif.", "Target belum tercapai.", "Pengembalian dana hanya tersedia…", "Kampanye tidak ditemukan.", "Tenggat harus di masa depan dan paling lama 365 hari…" | Sesuai (no. 5: kontrak memeriksa tenggat lebih dulu daripada biaya) |
+| 2 | Donasi | 0,25 ETH ke kampanye #4 (berjalan) | Transaksi tercatat, angka bertambah | "Tercatat di blok 17.", terkumpul naik, baris baru di riwayat | Sesuai |
+| 3 | Donasi tanpa wallet | Pengunjung belum menyambungkan wallet | Tombol donasi tidak dapat dipakai | Tombol "Kirim donasi" nonaktif, keterangan "Sambungkan wallet dulu untuk berdonasi." | Sesuai |
+| 4 | Pencairan | Akun donatur (bukan penggalang) membuka kampanye yang target penuh | Tidak dapat mencairkan | Tombol "Cairkan dana" nonaktif, keterangan "Hanya penggalang kampanye ini yang bisa mencairkan dana." | Sesuai |
+| 5 | Pencairan | Akun penggalang, kampanye #3 target penuh | Dana cair ke penerima | "Tercatat di blok 18.", stempel berubah menjadi SUDAH CAIR | Sesuai |
+| 6 | Tarik kembali donasi | Donatur kampanye gagal #1 | Donasi kembali | "Tercatat di blok 19.", baris "Dikembalikan" di riwayat | Sesuai |
+| 7 | Tarik kembali donasi | Donatur yang sama mencoba lagi | Tidak dapat menarik lagi | Donasi tercatat 0 ETH, tombol "Tarik donasi saya" nonaktif | Sesuai |
+| 8 | Mulai kampanye | Semua kolom salah (nama kosong, alamat `0x123`, target 0, potongan 12%) | Ditolak per kolom | "Nama kampanye wajib diisi.", "Alamat ini tidak valid…", "Target harus berupa angka lebih dari 0.", "Potongan operasional hanya boleh 0 sampai 10.", "Potongan di atas 0% perlu alamat wallet operasional."; tidak ada transaksi | Sesuai |
+| 9 | Mulai kampanye | Data valid, potongan 7,5% | Kampanye baru muncul | "Tercatat di blok 20.", kampanye #005 muncul di urutan teratas | Sesuai |
+| 10 | Pesan galat kontrak | Memanggil kontrak langsung melewati validasi formulir: donasi ke kampanye gagal, `withdraw` sebelum target, `refund` kampanye berjalan, donasi ke ID 99, potongan 15% | Pesan bahasa Indonesia sesuai custom error | "Kampanye ini sudah selesai, jadi tidak menerima transaksi lagi.", "Target belum penuh, jadi dana belum bisa dicairkan.", "Donasi baru bisa ditarik kembali bila tenggat sudah lewat dan target tidak penuh.", "Kampanye tidak ditemukan.", "Tenggat harus setelah hari ini dan paling lama 365 hari dari sekarang." | Sesuai (no. 5: kontrak memeriksa tenggat lebih dulu daripada potongan) |
 
-Yang belum diuji dan perlu diulang Naufal di Sepolia dengan MetaMask asli: koneksi dan penolakan tanda tangan di MetaMask, berpindah jaringan yang salah, tampilan tanpa ekstensi dompet, dan kecocokan angka dengan Etherscan.
+Uji ini diulang pada 3 Desember 2026 setelah teks antarmuka ditulis ulang; nomor blok sama karena jaringan lokal di-reset dan diisi data contoh yang sama.
+
+Yang belum diuji dan perlu diulang Naufal di Sepolia dengan MetaMask asli: koneksi dan penolakan tanda tangan di MetaMask, berpindah jaringan yang salah, tampilan tanpa ekstensi wallet, dan kecocokan angka dengan Etherscan.
 
 ## 6. Penelusuran transparansi (Sepolia)
 

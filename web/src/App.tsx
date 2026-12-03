@@ -35,7 +35,7 @@ export default function App() {
           <div className="masthead__right">
             <span className={`net${wallet.wrongChain ? " net--warn" : ""}`}>
               <span className="net__dot" aria-hidden="true" />
-              {wallet.wrongChain ? "Jaringan dompet salah" : CHAIN.name}
+              {wallet.wrongChain ? "Wallet di network lain" : CHAIN.name}
             </span>
             {!wallet.installed ? (
               <a className="btn btn--small" href="https://metamask.io/download/" target="_blank" rel="noreferrer">
@@ -43,7 +43,7 @@ export default function App() {
               </a>
             ) : wallet.account === null ? (
               <button className="btn btn--small" type="button" onClick={wallet.connect}>
-                Hubungkan dompet
+                Sambungkan wallet
               </button>
             ) : wallet.wrongChain ? (
               <button className="btn btn--small btn--primary" type="button" onClick={wallet.switchChain}>
@@ -62,39 +62,40 @@ export default function App() {
       <main id="top">
         <section className="wrap hero">
           <div className="hero__text">
-            <p className="kicker">Prototipe penelitian · jaringan uji {CHAIN.name}</p>
+            <p className="kicker">Buku kas donasi · testnet {CHAIN.name}</p>
             <h1>
-              Donasi yang catatannya <span className="underline">tidak bisa dihapus</span>, bahkan oleh pengelolanya.
+              Catatan donasi yang <span className="underline">tidak bisa dihapus</span>, bahkan oleh pengelolanya.
             </h1>
             <p className="lede">
-              Setiap kampanye di halaman ini adalah data di dalam satu smart contract. Target, tenggat, penerima manfaat, dan
-              besar biaya operasional dikunci sejak kampanye dibuka. Siapa pun dapat mencocokkan angka di sini dengan Etherscan.
+              Semua kampanye di halaman ini tersimpan di satu smart contract. Target, tenggat, alamat penerima, dan potongan
+              biaya dikunci sejak kampanye dimulai. Tidak ada admin yang bisa mengubahnya, dan setiap angka bisa Anda cocokkan
+              sendiri di Etherscan.
             </p>
             <div className="hero__actions">
               <a className="btn btn--primary" href="#kampanye">
                 Lihat kampanye
               </a>
               <a className="btn" href="#buka">
-                Buka kampanye
+                Mulai kampanye
               </a>
             </div>
           </div>
           <ol className="rules" aria-label="Aturan kontrak">
             <li>
-              <h3>Dana langsung ke penerima manfaat</h3>
-              <p>Pembuat kampanye hanya memicu pencairan. ETH dikirim ke alamat penerima manfaat yang dicatat saat kampanye dibuka.</p>
+              <h3>Dana langsung ke penerima</h3>
+              <p>Penggalang hanya menekan tombol cair. Kontrak mengirim ETH ke alamat penerima yang dicatat sejak awal, bukan ke wallet penggalang.</p>
             </li>
             <li>
-              <h3>Biaya operasional paling tinggi 10%</h3>
-              <p>Persentase ditetapkan di awal dan dipotong otomatis saat pencairan. Kontrak menolak angka di atas 10%.</p>
+              <h3>Potongan biaya paling banyak 10%</h3>
+              <p>Besarnya ditetapkan saat kampanye dimulai dan dipotong kontrak ketika dana cair. Angka di atas 10% langsung ditolak.</p>
             </li>
             <li>
-              <h3>Target tidak tercapai, dana kembali</h3>
-              <p>Bila tenggat lewat sebelum target terpenuhi, setiap donatur dapat menarik kembali donasinya sendiri.</p>
+              <h3>Target tidak penuh, uang kembali</h3>
+              <p>Bila tenggat lewat dan target belum terpenuhi, dana tidak bisa dicairkan. Setiap donatur menarik kembali donasinya sendiri.</p>
             </li>
             <li>
-              <h3>Semua tercatat sebagai event</h3>
-              <p>Pembuatan, donasi, pencairan, dan pengembalian dana memiliki hash transaksi yang dapat dibuka publik.</p>
+              <h3>Setiap gerak dana punya bukti</h3>
+              <p>Kampanye baru, donasi, pencairan, dan pengembalian dana masing-masing punya hash transaksi yang bisa dibuka siapa saja.</p>
             </li>
           </ol>
         </section>
@@ -103,9 +104,9 @@ export default function App() {
           <div className="wrap totals__inner">
             <Total label="Kampanye" value={data.campaigns.length.toString()} />
             <Total label="Donasi masuk" value={eth(totals.raised)} unit="ETH" />
-            <Total label="Sudah dicairkan" value={eth(totals.disbursed)} unit="ETH" />
+            <Total label="Sudah cair" value={eth(totals.disbursed)} unit="ETH" />
             <Total label="Dikembalikan" value={eth(totals.refunded)} unit="ETH" />
-            <Total label="Tertahan di kontrak" value={eth(totals.held)} unit="ETH" />
+            <Total label="Masih di kontrak" value={eth(totals.held)} unit="ETH" />
           </div>
         </section>
 
@@ -117,15 +118,15 @@ export default function App() {
           </SectionHead>
           {!IS_CONFIGURED ? (
             <Notice>
-              Alamat kontrak belum diatur. Isi <code>VITE_CONTRACT_ADDRESS</code> di <code>web/.env.local</code> setelah kontrak
-              di-deploy, lalu jalankan ulang <code>npm run dev</code>.
+              Halaman ini belum tersambung ke kontrak. Isi <code>VITE_CONTRACT_ADDRESS</code> di <code>web/.env.local</code>{" "}
+              setelah kontrak di-deploy, lalu jalankan ulang <code>npm run dev</code>.
             </Notice>
           ) : data.error ? (
             <Notice tone="error">{data.error}</Notice>
           ) : data.loading ? (
-            <Notice>Membaca data dari kontrak…</Notice>
+            <Notice>Membaca buku kas dari jaringan…</Notice>
           ) : data.campaigns.length === 0 ? (
-            <Notice>Belum ada kampanye. Kampanye pertama dapat dibuka lewat formulir di bawah.</Notice>
+            <Notice>Belum ada kampanye yang tercatat. Kampanye pertama bisa dimulai lewat formulir di bawah.</Notice>
           ) : (
             <CampaignLedger
               campaigns={data.campaigns}
@@ -139,16 +140,16 @@ export default function App() {
         </section>
 
         <section className="wrap section" id="buka">
-          <SectionHead no="II" title="Buka kampanye baru" />
+          <SectionHead no="II" title="Mulai kampanye baru" />
           <CreateForm wallet={wallet} run={run} busy={busy} />
         </section>
 
         <section className="wrap section" id="jurnal">
           <SectionHead no="III" title="Jurnal transaksi">
-            <span className="muted">dibaca dari event kontrak</span>
+            <span className="muted">dibaca langsung dari event kontrak</span>
           </SectionHead>
           {data.ledger.length === 0 ? (
-            <Notice>Belum ada transaksi.</Notice>
+            <Notice>Jurnal masih kosong.</Notice>
           ) : (
             <table className="journal journal--full">
               <thead>
@@ -175,7 +176,7 @@ export default function App() {
                       <Addr value={e.actor} />
                     </td>
                     <td data-label="ETH" className="num mono">
-                      {e.kind === "Dibuat" ? <span className="muted">target {eth(e.amount)}</span> : eth(e.amount, 6)}
+                      {e.kind === "Dibuka" ? <span className="muted">target {eth(e.amount)}</span> : eth(e.amount, 6)}
                     </td>
                     <td data-label="Hash">
                       <TxLink hash={e.txHash} />
@@ -205,9 +206,9 @@ export default function App() {
             )}
           </div>
           <p className="fine">
-            Prototipe skripsi Program Studi Sistem Informasi, Universitas Singaperbangsa Karawang. Berjalan di jaringan uji {CHAIN.name};
-            ETH uji tidak memiliki nilai uang dan bukan alat pembayaran. Alamat dompet bersifat publik, maka jangan menuliskan data
-            pribadi di kampanye.
+            Prototipe skripsi Program Studi Sistem Informasi, Universitas Singaperbangsa Karawang. Halaman ini berjalan di testnet{" "}
+            {CHAIN.name}. ETH testnet tidak bernilai uang dan bukan alat pembayaran. Semua yang tercatat di sini bisa dibaca publik,
+            jadi jangan menulis data pribadi di kampanye.
           </p>
         </div>
       </footer>
@@ -217,8 +218,8 @@ export default function App() {
           <div className="tx__body">
             <p className="tx__label">{tx.label}</p>
             <p className="tx__stage">
-              {tx.stage === "sign" && "Menunggu persetujuan di dompet…"}
-              {tx.stage === "pending" && "Terkirim. Menunggu dimasukkan ke blok…"}
+              {tx.stage === "sign" && "Konfirmasi di MetaMask…"}
+              {tx.stage === "pending" && "Terkirim. Menunggu masuk blok…"}
               {tx.stage === "done" && `Tercatat di blok ${tx.block?.toLocaleString("id-ID") ?? ""}.`}
               {tx.stage === "error" && tx.message}
             </p>

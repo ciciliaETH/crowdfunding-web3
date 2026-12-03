@@ -90,7 +90,7 @@ export function useChainData() {
       if (block) chainTime.current = { chain: block.timestamp, wall: Date.now() };
       setError(null);
     } catch (err) {
-      setError(`Gagal membaca data dari jaringan: ${explainError(err)}`);
+      setError(`Buku kas belum bisa dibaca dari jaringan. ${explainError(err)}`);
     } finally {
       setLoading(false);
       setNow(chainNow());

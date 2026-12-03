@@ -3,7 +3,7 @@
 #
 # Yang dilakukan:
 #   1. memasang dependensi (sekali saja)
-#   2. menyimpan kunci privat akun uji dan API key Etherscan ke keystore Hardhat
+#   2. menyimpan private key wallet testnet dan API key Etherscan ke keystore Hardhat
 #      (terenkripsi dengan kata sandi buatan Anda; hanya ditanya pada run pertama)
 #   3. deploy kontrak + verifikasi kode sumber di Etherscan
 #   4. membuat transaksi bukti (buat kampanye, donasi, cairkan, refund) untuk Bab 4

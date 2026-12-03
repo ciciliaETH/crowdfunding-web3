@@ -4,10 +4,10 @@ import { addressUrl, txUrl } from "../lib/config";
 import { percent, shortAddr, shortHash } from "../lib/format";
 
 const STAMP: Record<Phase, { text: string; tone: string }> = {
-  [Phase.Open]: { text: "Dibuka", tone: "ink" },
-  [Phase.Funded]: { text: "Target tercapai", tone: "green" },
-  [Phase.Withdrawn]: { text: "Dicairkan", tone: "green-solid" },
-  [Phase.Failed]: { text: "Gagal · refund", tone: "red" },
+  [Phase.Open]: { text: "Berjalan", tone: "ink" },
+  [Phase.Funded]: { text: "Target penuh", tone: "green" },
+  [Phase.Withdrawn]: { text: "Sudah cair", tone: "green-solid" },
+  [Phase.Failed]: { text: "Gagal", tone: "red" },
 };
 
 /** Status kampanye dalam bentuk cap stempel. */

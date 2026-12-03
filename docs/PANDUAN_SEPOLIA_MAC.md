@@ -2,7 +2,7 @@
 
 Waktu total sekitar 30–45 menit, kebanyakan menunggu faucet dan instalasi. Langkah 1–5 cukup dilakukan sekali.
 
-Gambaran singkatnya: Anda butuh (a) dompet MetaMask khusus uji, (b) sedikit SepoliaETH gratis, (c) API key Etherscan gratis, lalu (d) menjalankan **satu perintah** `npm run sepolia`. Perintah itu men-deploy kontrak, memverifikasinya di Etherscan, membuat transaksi bukti untuk Bab 4, dan menyiapkan halaman web.
+Gambaran singkatnya: Anda butuh (a) wallet MetaMask khusus testnet, (b) sedikit SepoliaETH gratis, (c) API key Etherscan gratis, lalu (d) menjalankan **satu perintah** `npm run sepolia`. Perintah itu men-deploy kontrak, memverifikasinya di Etherscan, membuat transaksi bukti untuk Bab 4, dan menyiapkan halaman web.
 
 > Aturan keamanan: kunci privat dan seed phrase **hanya** diketik di Terminal Mac Anda sendiri. Jangan dikirim ke chat, WhatsApp, atau siapa pun, termasuk Claude.
 
@@ -28,9 +28,9 @@ Bila muncul jendela "install command line developer tools", klik **Install**, tu
 ## 3. Siapkan MetaMask khusus uji
 
 1. Di Chrome, pasang ekstensi dari https://metamask.io/download (pastikan alamatnya metamask.io).
-2. Buat dompet baru. Simpan *Secret Recovery Phrase* di kertas, bukan di foto atau chat.
+2. Buat wallet baru. Simpan *Secret Recovery Phrase* di kertas, bukan di foto atau chat.
    Bila sudah punya MetaMask berisi aset sungguhan, cukup buat **akun baru** (menu akun → *Add account*) dan beri nama "Uji Skripsi". Semua langkah di bawah memakai akun ini.
-3. Aktifkan jaringan uji: klik pilihan jaringan di kiri atas → nyalakan **Show test networks** → pilih **Sepolia**.
+3. Aktifkan testnet: klik pilihan jaringan di kiri atas → nyalakan **Show test networks** → pilih **Sepolia**.
 4. Salin alamat akun (dimulai `0x…`) dengan klik nama akun.
 
 ## 4. Minta SepoliaETH gratis (faucet)
@@ -38,7 +38,7 @@ Bila muncul jendela "install command line developer tools", klik **Install**, tu
 Yang dibutuhkan sekitar **0,02 SepoliaETH**. Coba urutan ini sampai salah satu berhasil:
 
 1. **Google Cloud Faucet**: https://cloud.google.com/application/web3/faucet/ethereum/sepolia
-   Masuk dengan akun Google, tempel alamat akun uji, klik *Get 0.05 Sepolia ETH*. Biasanya masuk dalam beberapa menit. Faucet ini kadang menolak alamat yang tidak punya saldo minimal 0,001 ETH di jaringan utama; bila ditolak, lanjut ke pilihan 2.
+   Masuk dengan akun Google, tempel alamat wallet testnet, klik *Get 0.05 Sepolia ETH*. Biasanya masuk dalam beberapa menit. Faucet ini kadang menolak alamat yang tidak punya saldo minimal 0,001 ETH di jaringan utama; bila ditolak, lanjut ke pilihan 2.
 2. **Sepolia PoW Faucet (pk910)**: https://sepolia-faucet.pk910.de
    Tanpa akun dan tanpa saldo jaringan utama. Tempel alamat, klik *Start Mining*, biarkan tab terbuka sekitar 15–30 menit, lalu klik *Stop Mining & Claim Rewards*. Hasil di atas 0,05 ETH sudah lebih dari cukup.
 
@@ -47,7 +47,7 @@ Cek saldo di MetaMask (jaringan Sepolia) sebelum lanjut.
 ## 5. Ambil dua kunci
 
 1. **API key Etherscan** (untuk status *verified*): daftar gratis di https://etherscan.io/register → masuk → https://etherscan.io/apidashboard → *Add* → salin kuncinya.
-2. **Kunci privat akun uji**: di MetaMask, klik titik tiga di samping akun "Uji Skripsi" → *Account details* → *Show private key* → masukkan kata sandi MetaMask → salin. Pastikan ini akun uji, bukan akun berisi aset sungguhan.
+2. **Private key wallet testnet**: di MetaMask, klik titik tiga di samping akun "Uji Skripsi" → *Account details* → *Show private key* → masukkan kata sandi MetaMask → salin. Pastikan ini akun uji, bukan akun berisi aset sungguhan.
 
 ## 6. Jalankan satu perintah
 
