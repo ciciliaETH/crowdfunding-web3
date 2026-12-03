@@ -186,7 +186,7 @@ function CampaignDetail({
               donasinya sendiri.
             </p>
             {!wallet.account ? (
-              <p className="fine act__hint">Pernah berdonasi di sini? Sambungkan wallet yang Anda pakai untuk menariknya.</p>
+              <p className="fine act__hint">Pernah berdonasi di sini? Tekan Connect account dengan wallet yang Anda pakai untuk menariknya.</p>
             ) : myContribution > 0n ? (
               <button
                 className="btn btn--ink"
@@ -370,9 +370,9 @@ function DonateBox({ campaign: c, wallet, run, busy }: { campaign: Campaign; wal
 
       {step === 2 && (
         <>
-          <p className="fine">Sambungkan wallet supaya halaman ini bisa meminta MetaMask mengirim donasi. Tidak ada uang yang bergerak sebelum Anda menekan Konfirmasi di MetaMask.</p>
+          <p className="fine">Tekan Connect account supaya halaman ini bisa meminta MetaMask mengirim donasi. Tidak ada uang yang bergerak sebelum Anda menekan Konfirmasi di MetaMask.</p>
           <button className="btn btn--ink" type="button" onClick={wallet.connect}>
-            Sambungkan wallet
+            Connect account
           </button>
         </>
       )}

@@ -107,7 +107,7 @@ Dijalankan otomatis dengan Playwright (Chromium) terhadap halaman web yang tersa
 |---|---|---|---|---|---|
 | 1 | Donasi | Jumlah 0 | Ditolak di formulir | Pesan "Jumlah donasi harus lebih dari 0.", tidak ada transaksi | Sesuai |
 | 2 | Donasi | 0,25 ETH ke kampanye #4 (berjalan) | Transaksi tercatat, angka bertambah | "Tercatat di blok 17.", terkumpul naik, baris baru di riwayat | Sesuai |
-| 3 | Donasi tanpa wallet | Pengunjung punya MetaMask tetapi belum menyambungkan wallet | Diarahkan untuk menyambungkan wallet, tidak ada transaksi | Kotak donasi menampilkan langkah 1–4 (MetaMask selesai, Wallet aktif) dan satu tombol "Sambungkan wallet"; formulir jumlah belum muncul | Sesuai |
+| 3 | Donasi tanpa wallet | Pengunjung punya MetaMask tetapi belum menyambungkan wallet | Diarahkan untuk menyambungkan wallet, tidak ada transaksi | Kotak donasi menampilkan langkah 1–4 (MetaMask selesai, Wallet aktif) dan satu tombol "Connect account"; formulir jumlah belum muncul | Sesuai |
 | 4 | Pencairan | Akun donatur (bukan penggalang) membuka kampanye yang target penuh | Tidak dapat mencairkan | Bagian "Cairkan dana" tidak ditampilkan sama sekali; yang tampil hanya kotak donasi dan rincian pembagian dana | Sesuai |
 | 5 | Pencairan | Akun penggalang, kampanye #3 target penuh, tombol "Cairkan ke penerima" | Dana cair ke penerima | "Berhasil, tercatat di blok 18.", label status berubah menjadi "Sudah cair" | Sesuai |
 | 6 | Tarik kembali donasi | Donatur kampanye gagal #1, tombol "Tarik kembali 0,15 ETH" | Donasi kembali | "Berhasil, tercatat di blok 19.", baris "Dikembalikan" di riwayat | Sesuai |

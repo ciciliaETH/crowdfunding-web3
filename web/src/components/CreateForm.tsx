@@ -127,7 +127,7 @@ export function CreateForm({ wallet, run, busy }: { wallet: WalletState; run: Ru
           </a>
         ) : wallet.account === null ? (
           <button className="btn btn--lime" type="button" onClick={wallet.connect}>
-            Sambungkan wallet dulu
+            Connect account dulu
           </button>
         ) : wallet.wrongChain ? (
           <button className="btn btn--lime" type="button" onClick={wallet.switchChain}>

@@ -87,7 +87,7 @@ export default function App() {
               </a>
             ) : wallet.account === null ? (
               <button className="btn btn--ink" type="button" onClick={wallet.connect}>
-                Sambungkan wallet
+                Connect account
               </button>
             ) : wallet.wrongChain ? (
               <button className="btn btn--ink" type="button" onClick={wallet.switchChain}>
@@ -134,7 +134,7 @@ export default function App() {
                   </a>
                   . ETH testnet tidak bernilai uang.
                 </li>
-                <li>Pilih kampanye, tekan Sambungkan wallet, isi jumlah, lalu tekan Konfirmasi di MetaMask.</li>
+                <li>Pilih kampanye, tekan Connect account, isi jumlah, lalu tekan Konfirmasi di MetaMask.</li>
                 <li>Setelah tercatat, donasi Anda muncul di Riwayat transaksi lengkap dengan tautan bukti ke Etherscan.</li>
               </ol>
             </details>
