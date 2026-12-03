@@ -3,7 +3,7 @@ import { ArchiveList, CampaignCards, Featured } from "./components/Campaigns";
 import { CreateForm } from "./components/CreateForm";
 import { Avatar, Fold, TxLink } from "./components/bits";
 import { Phase, type LedgerEntry } from "./lib/chain";
-import { ARCHIVED_IDS, CHAIN, CONTRACT_ADDRESS, IS_CONFIGURED, addressUrl, txUrl } from "./lib/config";
+import { ARCHIVED_IDS, CHAIN, FAUCETS, CONTRACT_ADDRESS, IS_CONFIGURED, addressUrl, txUrl } from "./lib/config";
 import { eth, shortAddr } from "./lib/format";
 import { useChainData, useTx, useWallet } from "./lib/hooks";
 
@@ -113,6 +113,31 @@ export default function App() {
               dikunci di smart contract sejak kampanye dimulai, dan setiap angka di halaman ini bisa Anda cocokkan sendiri di
               Etherscan.
             </p>
+            <details className="howto">
+              <summary>Baru pertama kali pakai wallet? Lihat caranya</summary>
+              <ol>
+                <li>
+                  Pasang{" "}
+                  <a className="link" href="https://metamask.io/download/" target="_blank" rel="noreferrer">
+                    MetaMask
+                  </a>{" "}
+                  di Chrome, lalu buat wallet. Simpan frasa pemulihannya di kertas.
+                </li>
+                <li>
+                  Ambil ETH testnet gratis dari{" "}
+                  <a className="link" href={FAUCETS[0].url} target="_blank" rel="noreferrer">
+                    {FAUCETS[0].name}
+                  </a>{" "}
+                  atau{" "}
+                  <a className="link" href={FAUCETS[1].url} target="_blank" rel="noreferrer">
+                    {FAUCETS[1].name}
+                  </a>
+                  . ETH testnet tidak bernilai uang.
+                </li>
+                <li>Pilih kampanye, tekan Sambungkan wallet, isi jumlah, lalu tekan Konfirmasi di MetaMask.</li>
+                <li>Setelah tercatat, donasi Anda muncul di Riwayat transaksi lengkap dengan tautan bukti ke Etherscan.</li>
+              </ol>
+            </details>
           </div>
 
           {!IS_CONFIGURED ? (
@@ -233,13 +258,25 @@ export default function App() {
         <div className={`tx tx--${tx.stage}`} role="status" aria-live="polite">
           <div className="tx__body">
             <p className="tx__label">{tx.label}</p>
+            <ol className="tx__steps" aria-hidden="true">
+              <li className={tx.stage === "sign" ? "is-now" : tx.stage === "error" && !tx.hash ? "is-bad" : "is-done"}>Konfirmasi</li>
+              <li className={tx.stage === "pending" ? "is-now" : tx.stage === "done" ? "is-done" : tx.stage === "error" && tx.hash ? "is-bad" : ""}>Diproses jaringan</li>
+              <li className={tx.stage === "done" ? "is-done" : ""}>Tercatat</li>
+            </ol>
             <p className="tx__stage">
-              {tx.stage === "sign" && "Konfirmasi di MetaMask…"}
-              {tx.stage === "pending" && "Terkirim. Menunggu masuk blok…"}
-              {tx.stage === "done" && `Tercatat di blok ${tx.block?.toLocaleString("id-ID") ?? ""}.`}
+              {tx.stage === "sign" && "Buka jendela MetaMask, periksa jumlahnya, lalu tekan Konfirmasi."}
+              {tx.stage === "pending" && "Terkirim. Biasanya tercatat dalam 10 sampai 30 detik; halaman ini akan memperbarui sendiri."}
+              {tx.stage === "done" && `Berhasil, tercatat di blok ${tx.block?.toLocaleString("id-ID") ?? ""}. Angka di halaman sudah diperbarui.`}
               {tx.stage === "error" && tx.message}
             </p>
-            {tx.hash && (txUrl(tx.hash) ? <TxLink hash={tx.hash} /> : <span className="mono">{tx.hash.slice(0, 18)}…</span>)}
+            {tx.hash &&
+              (txUrl(tx.hash) ? (
+                <a className="link" href={txUrl(tx.hash)!} target="_blank" rel="noreferrer">
+                  Lihat bukti transaksi di Etherscan
+                </a>
+              ) : (
+                <span className="mono">{tx.hash.slice(0, 18)}…</span>
+              ))}
           </div>
           {(tx.stage === "done" || tx.stage === "error") && (
             <button className="tx__close" type="button" onClick={dismiss} aria-label="Tutup">

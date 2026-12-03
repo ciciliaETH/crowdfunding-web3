@@ -480,6 +480,7 @@ code,
 .detail {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-areas: "main act";
   gap: 40px;
   margin-top: 40px;
   padding-top: 28px;
@@ -1393,5 +1394,195 @@ code,
   }
   .archive__amt {
     display: none;
+  }
+}
+
+/* ---------- panduan, kotak donasi, status transaksi (v3.1) ---------- */
+
+.detail__main {
+  grid-area: main;
+}
+
+.act {
+  grid-area: act;
+}
+
+@media (max-width: 1120px) {
+  .detail {
+    grid-template-areas: "act" "main";
+  }
+}
+
+.act .btn + .act__sub,
+.act__sub {
+  display: block;
+  margin-top: 10px;
+}
+
+.act__hint {
+  margin-top: 10px;
+  color: var(--ink-2);
+}
+
+.act__more summary {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.act__more[open] summary {
+  margin-bottom: 10px;
+}
+
+.donate .fine {
+  color: var(--ink-2);
+}
+
+.steps {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.steps__n {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--hair);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.steps .is-done {
+  color: var(--ink-2);
+}
+
+.steps .is-done .steps__n {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: #121212;
+}
+
+.steps .is-now {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.steps .is-now .steps__n {
+  border-color: var(--ink);
+}
+
+.faucets {
+  margin: 10px 0 4px;
+  padding-left: 18px;
+  font-size: 14px;
+  display: grid;
+  gap: 4px;
+}
+
+.chips button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--lime);
+  color: #121212;
+}
+
+.howto {
+  max-width: 60ch;
+  font-size: 14.5px;
+}
+
+.howto summary {
+  display: inline-block;
+  cursor: pointer;
+  font-weight: 600;
+  padding: 6px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+}
+
+.howto summary::-webkit-details-marker {
+  display: none;
+}
+
+.howto[open] summary {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: #121212;
+}
+
+.howto ol {
+  margin: 14px 0 0;
+  padding-left: 22px;
+  display: grid;
+  gap: 8px;
+  color: var(--ink-2);
+}
+
+.tx__steps {
+  list-style: none;
+  margin: 6px 0 2px;
+  padding: 0;
+  display: flex;
+  gap: 6px;
+  font-size: 12px;
+  color: #8f8f86;
+}
+
+.tx__steps li {
+  flex: 1;
+  padding-top: 6px;
+  border-top: 3px solid #3a3a36;
+}
+
+.tx__steps .is-now {
+  color: #fafaf7;
+  border-top-color: #fafaf7;
+}
+
+.tx__steps .is-done {
+  color: var(--lime);
+  border-top-color: var(--lime);
+}
+
+.tx__steps .is-bad {
+  color: #ff9b7d;
+  border-top-color: #ff9b7d;
+}
+
+.dock {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .dock {
+    display: flex;
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    z-index: 25;
+    align-items: center;
+    justify-content: center;
+    height: 52px;
+    border-radius: 8px;
+    background: #121212;
+    color: var(--lime);
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 0 0 3px var(--lime);
   }
 }

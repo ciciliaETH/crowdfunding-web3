@@ -64,3 +64,9 @@ export const ARCHIVED_IDS: ReadonlySet<bigint> = new Set(
     : (ARCHIVE_BY_CONTRACT[CONTRACT_ADDRESS.toLowerCase()] ?? [])
   ).map((x) => BigInt(x)),
 );
+
+/** Faucet ETH testnet Sepolia, urut dari yang paling mudah. */
+export const FAUCETS = [
+  { name: "Google Cloud Faucet", url: "https://cloud.google.com/application/web3/faucet/ethereum/sepolia", note: "masuk dengan akun Google" },
+  { name: "Sepolia PoW Faucet", url: "https://sepolia-faucet.pk910.de", note: "tanpa akun, biarkan tab terbuka 15–30 menit" },
+];

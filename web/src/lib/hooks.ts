@@ -56,16 +56,37 @@ export function useWallet() {
     }
   }, []);
 
+  // Saldo ETH testnet wallet yang tersambung, dibaca lewat wallet itu sendiri.
+  const [balance, setBalance] = useState<bigint | null>(null);
+  const wrongChain = account !== null && chainId !== CHAIN_ID;
+  const refreshBalance = useCallback(async () => {
+    const eth = window.ethereum;
+    if (!eth || !account || wrongChain) return setBalance(null);
+    try {
+      const hex = (await eth.request({ method: "eth_getBalance", params: [account, "latest"] })) as string;
+      setBalance(BigInt(hex));
+    } catch {
+      setBalance(null);
+    }
+  }, [account, wrongChain]);
+  useEffect(() => {
+    refreshBalance();
+  }, [refreshBalance]);
+
   return {
     installed: hasWallet(),
     account,
     chainId,
-    wrongChain: account !== null && chainId !== CHAIN_ID,
+    wrongChain,
+    balance,
+    refreshBalance,
     error,
     connect,
     switchChain,
   };
 }
+
+export type WalletState = ReturnType<typeof useWallet>;
 
 export function useChainData() {
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);

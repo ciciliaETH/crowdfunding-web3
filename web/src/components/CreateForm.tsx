@@ -4,7 +4,8 @@ import { getSignerContract } from "../lib/chain";
 import { MAX_FEE_BPS } from "../lib/config";
 import type { Run } from "./Campaigns";
 
-type Wallet = { account: string | null; wrongChain: boolean };
+import type { WalletState } from "../lib/hooks";
+import { CHAIN } from "../lib/config";
 
 type Errors = Partial<Record<"title" | "beneficiary" | "target" | "deadline" | "fee" | "opsWallet" | "description", string>>;
 
@@ -15,7 +16,7 @@ function defaultDeadline(): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:00`;
 }
 
-export function CreateForm({ wallet, run, busy }: { wallet: Wallet; run: Run; busy: boolean }) {
+export function CreateForm({ wallet, run, busy }: { wallet: WalletState; run: Run; busy: boolean }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [beneficiary, setBeneficiary] = useState("");
@@ -120,9 +121,23 @@ export function CreateForm({ wallet, run, busy }: { wallet: Wallet; run: Run; bu
           Setelah terbit, nama, target, tenggat, penerima, dan potongan tidak bisa diubah oleh siapa pun, termasuk Anda sebagai
           penggalang.
         </p>
-        <button className="btn btn--lime" type="submit" disabled={!canAct}>
-          Terbitkan kampanye
-        </button>
+        {!wallet.installed ? (
+          <a className="btn btn--lime" href="https://metamask.io/download/" target="_blank" rel="noreferrer">
+            Pasang MetaMask dulu
+          </a>
+        ) : wallet.account === null ? (
+          <button className="btn btn--lime" type="button" onClick={wallet.connect}>
+            Sambungkan wallet dulu
+          </button>
+        ) : wallet.wrongChain ? (
+          <button className="btn btn--lime" type="button" onClick={wallet.switchChain}>
+            Pindah ke {CHAIN.name} dulu
+          </button>
+        ) : (
+          <button className="btn btn--lime" type="submit" disabled={!canAct}>
+            {busy ? "Menunggu transaksi…" : "Terbitkan kampanye"}
+          </button>
+        )}
       </div>
     </form>
   );

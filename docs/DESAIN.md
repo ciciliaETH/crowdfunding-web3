@@ -24,6 +24,20 @@ Yang diambil dari Givingly hanya struktur dan suasananya. Nama, ilustrasi kucing
 
 Yang sengaja tidak dipakai: gradien, efek kaca, emoji, deretan ikon generik, kartu bersudut sangat bulat dengan bayangan lembut, judul di tengah dengan dua tombol, dan grid tiga fitur.
 
+## Perbaikan alur untuk pengguna awam (versi 3.1, 3 Desember 2026)
+
+Naufal menilai versi 3 masih membingungkan. Audit dari sudut orang yang baru pertama memakai wallet menemukan lima masalah, dan semuanya diperbaiki:
+
+| Masalah | Perbaikan |
+|---|---|
+| Tombol "Kirim donasi" mati tanpa penjelasan bila wallet belum siap, dan pengunjung tidak tahu harus mulai dari mana | Kotak donasi bertahap: MetaMask → Wallet → network Sepolia → ETH testnet → kirim. Hanya langkah yang sedang dibutuhkan yang tampil sebagai tombol, lengkap dengan alasannya |
+| Saldo ETH testnet nol tidak terdeteksi; transaksi baru gagal di MetaMask | Saldo dibaca dari wallet. Bila nol, tampil tautan faucet; bila jumlah donasi melebihi saldo, ditolak sebelum MetaMask terbuka |
+| Kotak donasi ada di bawah rincian dan tabel, terutama di ponsel | Kotak donasi menjadi isi pertama panel tindakan; di ponsel ada tombol "Donasi ke kampanye ini" yang menempel di bawah layar sampai kotaknya terlihat |
+| Status transaksi hanya satu baris teks | Tiga langkah (Konfirmasi, Diproses jaringan, Tercatat) dengan arahan di tiap langkah dan tautan "Lihat bukti transaksi di Etherscan" |
+| Tombol yang tidak relevan tetap tampil dalam keadaan mati (cairkan untuk donatur, tarik donasi untuk yang tidak berdonasi) | Tombol hanya tampil bagi yang berhak; yang lain mendapat satu kalimat penjelasan. Ditambah panduan "Baru pertama kali pakai wallet?" di bawah judul |
+
+Nominal cepat diganti menjadi 0,001 / 0,005 / 0,01 karena faucet biasanya hanya memberi 0,05 ETH testnet.
+
 ## Detail lain
 
 - Kotak "Cari kampanye" di bilah atas benar-benar menyaring daftar kampanye lain berdasarkan judul dan deskripsi.
