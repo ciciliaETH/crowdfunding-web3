@@ -4,7 +4,7 @@ Prototipe skripsi "Rancang Bangun Aplikasi Crowdfunding Terdesentralisasi Berbas
 
 Aplikasi terdiri atas satu smart contract (`contracts/Crowdfunding.sol`) dan satu halaman web (`web/`). Semua data uang (target, dana terkumpul, donasi per alamat, status) hanya disimpan di kontrak. Halaman web membaca data itu langsung dari jaringan, sehingga angka di layar dapat dicocokkan dengan Etherscan.
 
-![Tampilan halaman](docs/tangkapan-layar/desktop-halaman-penuh.png)
+![Tampilan halaman](docs/tangkapan-layar/desktop-atas.png)
 
 ## Versi yang sudah berjalan
 
@@ -16,7 +16,7 @@ Aplikasi terdiri atas satu smart contract (`contracts/Crowdfunding.sol`) dan sat
 | Kode sumber terverifikasi | [Sourcify](https://sourcify.dev/server/repo-ui/11155111/0x0dBf067CaD808c78C4554d93e223602457835cC4), [Blockscout](https://eth-sepolia.blockscout.com/address/0x0dBf067CaD808c78C4554d93e223602457835cC4#code); Etherscan menyusul setelah ada API key |
 | Transaksi bukti | `docs/bukti-uji/sepolia-transaksi.md`, ringkasan gas dan penelusuran di `docs/PENGUJIAN.md` |
 
-Kampanye No. 001 sampai 003 adalah kampanye pemeriksaan alur (bukti Bab 4). Halaman web menaruhnya di bagian **Arsip** (daftar `ARCHIVE_BY_CONTRACT` di `web/src/lib/config.ts`), jadi tidak tampil sebagai sorotan tetapi tetap bisa dibuka. Empat kampanye demonstrasi dengan cerita yang wajar dibuat dengan `npm run kampanye:sepolia` (`scripts/kampanye-sepolia.ts`); semuanya memakai ETH testnet dan tidak mewakili lembaga nyata.
+Halaman web hanya menampilkan satu kampanye dalam satu layar: No. 007 "Rak dan buku untuk taman baca RW 05" (`CAMPAIGN_BY_CONTRACT` di `web/src/lib/config.ts`). Kampanye lain tetap bisa dibuka dengan alamat `?kampanye=N`, misalnya `?kampanye=1` sampai `?kampanye=3` untuk kampanye pemeriksaan alur yang menjadi bukti Bab 4. Halaman tidak menyediakan formulir pembuatan kampanye; kampanye dibuat oleh pengelola lewat skrip, misalnya `npm run kampanye:sepolia` (`scripts/kampanye-sepolia.ts`) yang membuat kampanye No. 004–007. Semuanya memakai ETH testnet dan tidak mewakili lembaga nyata.
 
 Untuk mencoba, buka halaman web di Chrome yang memasang MetaMask, pilih jaringan Sepolia, dan pakai wallet testnet berisi ETH testnet (cara mendapatkannya ada di panduan Sepolia).
 
@@ -109,4 +109,4 @@ Versi lama (React 16 + web3.js, kontrak `Funding` satu kampanye di Goerli) ada d
 
 ## Batasan
 
-ETH testnet Sepolia tidak bernilai uang. Aset kripto bukan alat pembayaran yang sah di Indonesia, dan penggalangan donasi publik memerlukan izin PUB; keduanya di luar cakupan prototipe. Data di blockchain bersifat publik dan permanen, maka formulir mengingatkan pengguna agar tidak menulis data pribadi.
+ETH testnet Sepolia tidak bernilai uang. Aset kripto bukan alat pembayaran yang sah di Indonesia, dan penggalangan donasi publik memerlukan izin PUB; keduanya di luar cakupan prototipe. Data di blockchain bersifat publik dan permanen, maka judul dan deskripsi kampanye tidak boleh memuat data pribadi.

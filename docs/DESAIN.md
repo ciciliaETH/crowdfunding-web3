@@ -1,4 +1,21 @@
-# Arah desain antarmuka (versi 4, 3 Desember 2026)
+# Arah desain antarmuka (versi 5, 3 Desember 2026)
+
+## Versi 5: satu halaman, satu kampanye
+
+Naufal meminta halaman hanya berisi satu kampanye, yaitu donasi buku, dengan gambar sampul, tanpa fitur buat kampanye, dan muat dalam satu layar tanpa digulir. Yang dihapus dari versi 4: daftar kampanye di kolom kiri, bagian "Arsip", tombol "+ Buat kampanye" beserta formulirnya, dan riwayat transaksi semua kampanye.
+
+| Bagian | Isi |
+|---|---|
+| Kiri | Gambar sampul pojok baca (rak buku, papan "Taman Baca RW 05", tikar), digambar dari kode SVG; di bawahnya tiga transaksi terbaru kampanye itu dengan tautan hash dan tautan "Semua di Etherscan" |
+| Kanan | Nomor, status, tenggat, judul, cerita singkat, bilah kemajuan, terkumpul/target, satu baris rincian (jumlah donatur, biaya operasional, dana cair hanya bila target penuh), lalu kotak donasi bertahap |
+
+Di layar laptop (tinggi minimal 640 px dan lebar di atas 900 px) halaman dikunci setinggi layar. Bila isi kolom kanan bertambah, misalnya saat tombol "Cairkan ke penerima" tampil bagi pembuat kampanye, hanya kolom itu yang bisa digulir. Di ponsel halaman tetap bisa digulir karena isi tidak mungkin muat: gambar di atas, lalu kampanye dan kotak donasi, lalu donasi terbaru.
+
+Kampanye yang tampil di Sepolia adalah No. 007 "Rak dan buku untuk taman baca RW 05". Kampanye lain, termasuk No. 001–003 yang dirujuk Bab 4, dibuka dengan alamat `?kampanye=N`. Tombol cairkan dan tarik kembali tetap ada dan hanya tampil bagi yang berhak.
+
+Gambar sampul sengaja berupa ilustrasi, bukan foto: kampanye ini demonstrasi dengan ETH testnet, sehingga foto anak atau taman baca sungguhan akan memberi kesan lembaga nyata.
+
+## Versi 4: langsung ke dashboard donasi
 
 ## Versi 4: langsung ke dashboard donasi
 
@@ -14,7 +31,7 @@ Yang tersisa hanya tiga kolom:
 
 Tombol "+ Buat kampanye" di bilah atas membuka formulir tujuh kolom di panel samping. Di ponsel, daftar kampanye menjadi deretan kartu yang bisa digeser, disusul detail dan riwayat. Aksen lime, huruf Syne dan Figtree, serta identikon alamat dari versi 3 tetap dipakai.
 
-Bagian di bawah ini adalah catatan versi 3 dan 3.1 yang menjadi dasar versi 4.
+Bagian di bawah ini adalah catatan versi 3 dan 3.1 yang menjadi dasar versi 4 dan 5.
 
 
 ## Riwayat singkat
@@ -63,4 +80,4 @@ Nominal cepat diganti menjadi 0,001 / 0,005 / 0,01 karena faucet biasanya hanya 
 - Huruf di-*bundle* lewat Fontsource sehingga tampilan tetap sama saat demo tanpa internet.
 - Bahasa antarmuka Indonesia; angka memakai format `id-ID` (koma desimal). Istilah yang dipakai: "wallet", "wallet testnet", "ETH testnet".
 
-Tangkapan layar ada di `docs/tangkapan-layar/`. Semuanya diambil di jaringan Hardhat lokal dengan data contoh dari `scripts/seed.ts`, bukan data penelitian.
+Tangkapan layar ada di `docs/tangkapan-layar/`. Semuanya diambil di jaringan Hardhat lokal dengan data contoh dari `scripts/seed.ts`, bukan data penelitian. `detail-dicairkan.png` dan `detail-gagal-refund.png` dibuka dengan `?kampanye=2` dan `?kampanye=1`.

@@ -1920,3 +1920,251 @@ code,
     background: #2c2c2a;
   }
 }
+
+/* ---------- satu halaman, satu kampanye (versi 5) ----------
+   Di layar laptop seluruh isi muat dalam satu layar: halaman tidak bisa
+   digulir. Bila isi kolom kanan lebih tinggi (misalnya saat tombol cairkan
+   juga tampil), hanya kolom itu yang bisa digulir. */
+
+.one {
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+
+.one .bar {
+  position: static;
+}
+
+.one__main {
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 22px 32px 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: 44px;
+  min-height: 0;
+}
+
+.one__main > .notice {
+  grid-column: 1 / -1;
+  align-self: start;
+}
+
+.one__left {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 16px;
+  min-height: 0;
+}
+
+.thumb {
+  margin: 0;
+  min-height: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 3px solid #121212;
+  background: var(--lime);
+}
+
+.thumb__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.thumb__plain {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font: 800 clamp(40px, 6vw, 80px) / 1 var(--display);
+  color: #121212;
+}
+
+.recent__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1.5px solid var(--line);
+  padding-bottom: 6px;
+  margin-bottom: 2px;
+}
+
+.recent__head h2 {
+  font-size: 17px;
+}
+
+.recent__tools {
+  display: flex;
+  gap: 16px;
+  font-size: 14px;
+}
+
+.recent ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 12px;
+}
+
+.recent .hrow {
+  padding: 8px 6px;
+  gap: 10px;
+}
+
+.recent__empty {
+  padding: 10px 0;
+  font-size: 14px;
+}
+
+.one__right {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.panel__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-size: 14px;
+  color: var(--ink-2);
+  margin: 0 0 10px;
+}
+
+.panel__title {
+  font-size: clamp(28px, 2.9vw, 42px);
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  margin: 0 0 12px;
+  max-width: 20ch;
+}
+
+.panel__desc {
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink-2);
+  margin: 0 0 18px;
+  max-width: 56ch;
+}
+
+.panel__figures {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 20px;
+  margin-top: 12px;
+}
+
+.panel__goal {
+  text-align: right;
+}
+
+.panel__fine {
+  font-size: 13.5px;
+  color: var(--muted);
+  margin: 10px 0 16px;
+}
+
+.panel .act {
+  padding: 2px 20px;
+}
+
+.panel .act__section {
+  padding: 14px 0;
+}
+
+.panel .act h2 {
+  font-size: 17px;
+  margin: 0 0 10px;
+}
+
+.panel .act .field {
+  margin-bottom: 8px;
+}
+
+.panel .act .btn {
+  margin-top: 10px;
+}
+
+/* layar rendah atau sempit: halaman kembali bisa digulir */
+@media (max-width: 900px), (max-height: 640px) {
+  .one {
+    height: auto;
+    overflow: visible;
+    display: block;
+  }
+  .one .bar {
+    position: sticky;
+  }
+  .one__main {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px 16px 24px;
+    gap: 22px;
+  }
+  .one__left {
+    display: contents;
+  }
+  .thumb {
+    order: 1;
+    aspect-ratio: 4 / 3;
+    max-height: 320px;
+  }
+  .one__right {
+    order: 2;
+    overflow: visible;
+  }
+  .recent {
+    order: 3;
+  }
+  .recent ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 860px) {
+  .one .bar__inner {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+  }
+  .one .wordmark {
+    font-size: 16px;
+  }
+}
+
+.thumb__svg {
+  overflow: visible;
+}
+
+.recent ul {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.recent .hrow {
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 6px 4px;
+}
+
+.recent .hrow .avatar {
+  width: 30px;
+  height: 30px;
+}
+
+.recent .hrow__who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 12px;
+}
+
+.thumb:has(.thumb__plain) {
+  background: #ebebe6;
+}

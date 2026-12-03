@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { parseEther, type ContractTransactionResponse } from "ethers";
 import { getContract, getSignerContract, Phase, type Campaign, type LedgerEntry } from "../lib/chain";
 import { CHAIN, FAUCETS } from "../lib/config";
 import type { WalletState } from "../lib/hooks";
-import { bpsToPercent, dateOnly, dateTime, eth, percent, remaining } from "../lib/format";
-import { Addr, Progress, Status } from "./bits";
+import { bpsToPercent, dateOnly, eth, percent, remaining } from "../lib/format";
+import { Progress, Status } from "./bits";
 
 export type Run = (label: string, send: () => Promise<ContractTransactionResponse>) => Promise<boolean>;
+
+const QUICK = ["0.001", "0.005", "0.01"];
 
 function timeNote(c: Campaign, now: number): string {
   if (c.phase === Phase.Withdrawn) return "selesai";
@@ -14,112 +16,12 @@ function timeNote(c: Campaign, now: number): string {
   return remaining(c.deadline, now);
 }
 
-/** Kampanye yang sedang dibuka: ilustrasi besar, angka besar, lalu rincian dan tindakan. */
-export function Featured(props: {
-  campaign: Campaign;
-  entries: LedgerEntry[];
-  now: number;
-  wallet: WalletState;
-  run: Run;
-  busy: boolean;
-}) {
-  const c = props.campaign;
-  const p = percent(c.raised, c.target);
-  const canDonate = (c.phase === Phase.Open || c.phase === Phase.Funded) && Number(c.deadline) >= props.now;
-  const dock = useDock(canDonate);
-  return (
-    <article className="feature" aria-labelledby={`k-${c.id}`} ref={dock.featureRef}>
-      <div className="feature__body">
-        <p className="feature__meta">
-          <span className="mono">No. {c.id.toString().padStart(3, "0")}</span>
-          <Status phase={c.phase} />
-          <span>tenggat {dateOnly(c.deadline)}, {timeNote(c, props.now)}</span>
-        </p>
-        <h2 id={`k-${c.id}`} className="feature__title">{c.title}</h2>
-        <Progress raised={c.raised} target={c.target} />
-        <div className="feature__figures">
-          <div>
-            <span className="label">Terkumpul · {p.toLocaleString("id-ID", { maximumFractionDigits: 1 })}%</span>
-            <span className="big">{eth(c.raised)} <em>ETH</em></span>
-          </div>
-          <div className="feature__goal">
-            <span className="label">Target</span>
-            <span className="big">{eth(c.target)} <em>ETH</em></span>
-          </div>
-        </div>
-        <CampaignDetail {...props} />
-      </div>
-      {dock.show && (
-        <a className="dock" href="#donasi">
-          Donasi ke kampanye ini
-        </a>
-      )}
-    </article>
-  );
-}
-
 /**
- * Tombol "Donasi" yang menempel di bawah layar ponsel selama kampanye terlihat
- * tetapi kotak donasinya belum, supaya pengunjung tidak perlu mencari formulir.
+ * Isi kolom kanan: keterangan kampanye, angka terkumpul/target, lalu tindakan.
+ * Tombol cairkan hanya tampil bagi pembuat kampanye saat target penuh, dan tombol
+ * tarik kembali hanya bagi donatur saat kampanye gagal.
  */
-function useDock(enabled: boolean) {
-  const featureRef = useRef<HTMLElement>(null);
-  const [featureIn, setFeatureIn] = useState(false);
-  const [boxIn, setBoxIn] = useState(false);
-  useEffect(() => {
-    if (!enabled || !featureRef.current) return;
-    const box = featureRef.current.querySelector("#donasi");
-    const io = new IntersectionObserver((list) => {
-      for (const e of list) {
-        if (e.target === featureRef.current) setFeatureIn(e.isIntersecting);
-        else setBoxIn(e.isIntersecting);
-      }
-    });
-    io.observe(featureRef.current);
-    if (box) io.observe(box);
-    return () => io.disconnect();
-  }, [enabled]);
-  return { featureRef, show: enabled && featureIn && !boxIn };
-}
-
-/** Daftar kampanye di kolom kiri dashboard; yang sedang dibuka ditandai. */
-export function CampaignList({
-  campaigns,
-  openId,
-  now,
-  onOpen,
-}: {
-  campaigns: Campaign[];
-  openId: bigint | null;
-  now: number;
-  onOpen: (id: bigint) => void;
-}) {
-  return (
-    <ul className="clist">
-      {campaigns.map((c) => (
-        <li key={c.id.toString()}>
-          <button type="button" className="crow" onClick={() => onOpen(c.id)} aria-current={openId === c.id}>
-            <span className="crow__top">
-              <strong className="crow__title">{c.title}</strong>
-              <Status phase={c.phase} />
-            </span>
-            <Progress raised={c.raised} target={c.target} thin />
-            <span className="crow__nums">
-              <span>
-                <b>{eth(c.raised)}</b> / {eth(c.target)} ETH
-              </span>
-              <span>{timeNote(c, now)}</span>
-            </span>
-          </button>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-const QUICK = ["0.001", "0.005", "0.01"];
-
-function CampaignDetail({
+export function CampaignPanel({
   campaign: c,
   entries,
   now,
@@ -136,8 +38,8 @@ function CampaignDetail({
 }) {
   const [myContribution, setMyContribution] = useState<bigint>(0n);
 
+  const p = percent(c.raised, c.target);
   const fee = (c.raised * BigInt(c.feeBps)) / 10000n;
-  const net = c.raised - fee;
   const isCreator = wallet.account !== null && wallet.account === c.creator.toLowerCase();
   const canDonate = (c.phase === Phase.Open || c.phase === Phase.Funded) && Number(c.deadline) >= now;
   const ready = wallet.account !== null && !wallet.wrongChain;
@@ -151,30 +53,68 @@ function CampaignDetail({
       .catch(() => setMyContribution(0n));
   }, [c.id, c.refunded, c.raised, wallet.account]);
 
-  const ended = !canDonate;
-
   return (
-    <div className="detail">
-      <aside className="act" aria-label="Tindakan" id="donasi">
+    <article className="panel" aria-labelledby="judul-kampanye">
+      <p className="panel__meta">
+        <span className="mono">No. {c.id.toString().padStart(3, "0")}</span>
+        <Status phase={c.phase} />
+        <span>
+          tenggat {dateOnly(c.deadline)}, {timeNote(c, now)}
+        </span>
+      </p>
+      <h1 id="judul-kampanye" className="panel__title">
+        {c.title}
+      </h1>
+      {c.description && <p className="panel__desc">{c.description}</p>}
+
+      <div className="panel__money">
+        <Progress raised={c.raised} target={c.target} />
+        <div className="panel__figures">
+          <div>
+            <span className="label">Terkumpul · {p.toLocaleString("id-ID", { maximumFractionDigits: 1 })}%</span>
+            <span className="big">
+              {eth(c.raised)} <em>ETH</em>
+            </span>
+          </div>
+          <div className="panel__goal">
+            <span className="label">Target</span>
+            <span className="big">
+              {eth(c.target)} <em>ETH</em>
+            </span>
+          </div>
+        </div>
+        <p className="panel__fine">
+          {donors} donatur · biaya operasional {bpsToPercent(c.feeBps)}
+          {fee > 0n ? ` (${eth(fee, 6)} ETH)` : ""} · dana hanya cair bila target penuh
+          {wallet.account && myContribution > 0n && c.phase !== Phase.Failed && (
+            <>
+              {" "}
+              · donasi Anda <strong className="mono">{eth(myContribution, 6)} ETH</strong>
+            </>
+          )}
+        </p>
+      </div>
+
+      <div className="act" id="donasi" aria-label="Tindakan">
         {canDonate && <DonateBox campaign={c} wallet={wallet} run={run} busy={busy} />}
 
-        {ended && c.phase === Phase.Withdrawn && (
+        {!canDonate && c.phase === Phase.Withdrawn && (
           <div className="act__section">
-            <h4>Dana sudah cair</h4>
-            <p className="fine">Kampanye ini selesai. Dana sudah dikirim ke penerima, buktinya ada di riwayat transaksi.</p>
+            <h2>Dana sudah cair</h2>
+            <p className="fine">Kampanye ini selesai. Dana sudah dikirim ke penerima, buktinya ada di donasi terbaru dan Etherscan.</p>
           </div>
         )}
 
-        {ended && c.phase !== Phase.Withdrawn && c.phase !== Phase.Failed && (
+        {!canDonate && c.phase !== Phase.Withdrawn && c.phase !== Phase.Failed && (
           <div className="act__section">
-            <h4>Donasi sudah ditutup</h4>
+            <h2>Donasi sudah ditutup</h2>
             <p className="fine">Tenggat kampanye ini sudah lewat.</p>
           </div>
         )}
 
         {c.phase === Phase.Failed && (
           <div className="act__section">
-            <h4>Target tidak tercapai</h4>
+            <h2>Target tidak tercapai</h2>
             <p className="fine">
               Tenggat sudah lewat sebelum target penuh, jadi dana tidak bisa dicairkan. Setiap donatur bisa menarik kembali
               donasinya sendiri.
@@ -198,7 +138,7 @@ function CampaignDetail({
 
         {c.phase === Phase.Funded && isCreator && (
           <div className="act__section">
-            <h4>Cairkan dana</h4>
+            <h2>Cairkan dana</h2>
             <p className="fine">Target sudah penuh. Saat dicairkan, ETH langsung dikirim ke penerima, tidak lewat wallet Anda.</p>
             <button
               className="btn btn--ink"
@@ -210,71 +150,8 @@ function CampaignDetail({
             </button>
           </div>
         )}
-
-        {c.phase !== Phase.Failed && (
-          <details className="act__section act__more">
-            <summary>{c.phase === Phase.Withdrawn ? "Rincian pencairan" : "Ke mana dana ini pergi?"}</summary>
-            <dl className="split">
-              <div>
-                <dt>Ke penerima</dt>
-                <dd className="mono">{eth(net, 6)} ETH</dd>
-              </div>
-              <div>
-                <dt>Biaya operasional ({bpsToPercent(c.feeBps)})</dt>
-                <dd className="mono">{eth(fee, 6)} ETH</dd>
-              </div>
-            </dl>
-            <p className="fine">
-              Dihitung oleh smart contract dari dana yang terkumpul. Biaya lebih dari 10% ditolak kontrak, dan dana hanya bisa
-              cair bila target penuh.
-            </p>
-          </details>
-        )}
-
-        {wallet.account && myContribution > 0n && c.phase !== Phase.Failed && (
-          <p className="fine act__mine">
-            Anda sudah berdonasi <strong className="mono">{eth(myContribution, 6)} ETH</strong> di kampanye ini.
-          </p>
-        )}
-      </aside>
-
-      <div className="detail__main">
-        {c.description && <p className="detail__desc">{c.description}</p>}
-        <p className="detail__donors">
-          {donors} donatur · biaya operasional {bpsToPercent(c.feeBps)} · dibuka {dateOnly(c.createdAt)}
-        </p>
-<details className="parties-wrap">
-          <summary>Alamat yang tercatat di kontrak</summary>
-        <table className="parties">
-          <caption>Tercatat di kontrak</caption>
-          <tbody>
-            <tr>
-              <th scope="row">Pembuat kampanye</th>
-              <td>
-                <Addr value={c.creator} />
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">Penerima dana</th>
-              <td>
-                <Addr value={c.beneficiary} />
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">Wallet biaya operasional</th>
-              <td>{c.feeBps > 0 ? <Addr value={c.opsWallet} /> : <span className="muted">tidak ada (biaya 0%)</span>}</td>
-            </tr>
-            <tr>
-              <th scope="row">Dibuka · tenggat</th>
-              <td>
-                {dateTime(c.createdAt)} · {dateTime(c.deadline)}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        </details>
       </div>
-    </div>
+    </article>
   );
 }
 
@@ -337,7 +214,7 @@ function DonateBox({ campaign: c, wallet, run, busy }: { campaign: Campaign; wal
 
   return (
     <div className="act__section donate">
-      <h4>Ikut berdonasi</h4>
+      <h2>Ikut berdonasi</h2>
 
       {step < 5 && (
         <ol className="steps" aria-label="Yang perlu disiapkan">
@@ -434,43 +311,5 @@ function DonateBox({ campaign: c, wallet, run, busy }: { campaign: Campaign; wal
         </form>
       )}
     </div>
-  );
-}
-
-/** Kampanye arsip: daftar ringkas yang dilipat, tetap bisa dibuka satu per satu. */
-export function ArchiveList({
-  campaigns,
-  openId,
-  onOpen,
-}: {
-  campaigns: Campaign[];
-  openId: bigint | null;
-  onOpen: (id: bigint) => void;
-}) {
-  return (
-    <details className="archive">
-      <summary>
-        <span>Arsip</span>
-        <span className="muted">{campaigns.length} kampanye pertama di kontrak ini</span>
-      </summary>
-      <p className="fine archive__note">
-        Kampanye-kampanye ini dibuat saat kontrak baru terpasang, untuk memastikan donasi, pencairan, dan pengembalian dana
-        berjalan sesuai aturan. Catatannya tetap terbuka dan bisa dicocokkan di Etherscan.
-      </p>
-      <ul>
-        {campaigns.map((c) => (
-          <li key={c.id.toString()}>
-            <button type="button" onClick={() => onOpen(c.id)} aria-current={openId === c.id}>
-              <span className="mono">No. {c.id.toString().padStart(3, "0")}</span>
-              <span className="archive__title">{c.title}</span>
-              <Status phase={c.phase} />
-              <span className="archive__amt">
-                {eth(c.raised)} / {eth(c.target)} ETH
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </details>
   );
 }

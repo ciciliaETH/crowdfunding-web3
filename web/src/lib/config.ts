@@ -46,24 +46,31 @@ export function addressUrl(address: string): string | null {
 }
 
 /**
- * Kampanye arsip: kampanye pertama di kontrak yang dibuat untuk memeriksa alur
- * donasi, pencairan, dan refund (dirujuk di Bab 4). Tetap bisa dibuka lewat
- * bagian "Arsip", tetapi tidak dijadikan sorotan, tidak masuk daftar utama,
- * riwayat, atau statistik. Bisa ditimpa dengan VITE_ARCHIVED_IDS=1,2,3.
+ * Halaman hanya menampilkan satu kampanye. Urutan penentuan:
+ * 1. parameter alamat `?kampanye=N` (misalnya untuk membuka kampanye No. 001–003
+ *    yang dirujuk Bab 4),
+ * 2. VITE_CAMPAIGN_ID,
+ * 3. kampanye bawaan per kontrak (Sepolia: No. 007, taman baca RW 05),
+ * 4. bila tidak ada, kampanye terbaru yang judulnya memuat "buku" atau "baca",
+ *    lalu kampanye terbaru.
  */
-const ARCHIVE_BY_CONTRACT: Record<string, number[]> = {
-  "0x0dbf067cad808c78c4554d93e223602457835cc4": [1, 2, 3],
+const CAMPAIGN_BY_CONTRACT: Record<string, number> = {
+  "0x0dbf067cad808c78c4554d93e223602457835cc4": 7,
 };
 
-export const ARCHIVED_IDS: ReadonlySet<bigint> = new Set(
-  (env.VITE_ARCHIVED_IDS !== undefined
-    ? String(env.VITE_ARCHIVED_IDS)
-        .split(",")
-        .map((x) => Number(x.trim()))
-        .filter((x) => Number.isInteger(x) && x > 0)
-    : (ARCHIVE_BY_CONTRACT[CONTRACT_ADDRESS.toLowerCase()] ?? [])
-  ).map((x) => BigInt(x)),
-);
+function positiveInt(v: unknown): bigint | null {
+  const n = Number(String(v ?? "").trim());
+  return Number.isInteger(n) && n > 0 ? BigInt(n) : null;
+}
+
+export function chosenCampaignId(): bigint | null {
+  const fromUrl = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("kampanye") : null;
+  return (
+    positiveInt(fromUrl) ??
+    positiveInt(env.VITE_CAMPAIGN_ID) ??
+    positiveInt(CAMPAIGN_BY_CONTRACT[CONTRACT_ADDRESS.toLowerCase()])
+  );
+}
 
 /** Faucet ETH testnet Sepolia, urut dari yang paling mudah. */
 export const FAUCETS = [

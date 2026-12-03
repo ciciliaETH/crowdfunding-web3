@@ -1,0 +1,117 @@
+/**
+ * Gambar sampul kampanye taman baca, digambar dari kode (SVG) karena kontrak hanya
+ * menyimpan teks. Isinya pojok baca: rak tinggi penuh buku, rak rendah dengan pot,
+ * papan nama yang digantung, dan tikar dengan buku terbuka. Susunan buku diacak
+ * dengan benih tetap, jadi gambar selalu sama setiap halaman dibuka.
+ */
+
+const INK = "#121212";
+const PAPER = "#fafaf7";
+const GREY = "#d9d9d2";
+const LIME = "#d6f03c";
+const COLORS = [INK, PAPER, "#ef7a5a", GREY, "#8db4ff", PAPER, "#f2c94c", INK];
+
+function rng(seed: number) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 2 ** 32;
+  };
+}
+
+type Book = { x: number; y: number; w: number; h: number; fill: string; band: boolean; tilt: number };
+
+/** Mengisi satu papan rak dari kiri ke kanan; buku terakhir kadang dimiringkan. */
+function fillRow(x0: number, x1: number, base: number, maxH: number, seed: number): Book[] {
+  const r = rng(seed);
+  const books: Book[] = [];
+  let x = x0 + 4;
+  let i = 0;
+  while (x < x1 - 30) {
+    const w = 14 + Math.round(r() * 12);
+    const h = Math.round(maxH * (0.68 + r() * 0.28));
+    books.push({ x, y: base - h, w, h, fill: COLORS[(i + Math.floor(r() * 3)) % COLORS.length], band: r() > 0.55, tilt: 0 });
+    x += w + (r() > 0.85 ? 3 : 0);
+    i++;
+  }
+  const h = Math.round(maxH * 0.8);
+  books.push({ x: x + 2, y: base - h, w: 16, h, fill: COLORS[(i + 2) % COLORS.length], band: false, tilt: -14 });
+  return books;
+}
+
+function Books({ books }: { books: Book[] }) {
+  return (
+    <>
+      {books.map((b, i) => (
+        <g key={i} transform={b.tilt ? `rotate(${b.tilt} ${b.x} ${b.y + b.h})` : undefined}>
+          <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={2} fill={b.fill} stroke={INK} strokeWidth={3} />
+          {b.band && (
+            <rect x={b.x + 3} y={b.y + b.h * 0.18} width={b.w - 6} height={5} fill={b.fill === INK ? LIME : INK} />
+          )}
+        </g>
+      ))}
+    </>
+  );
+}
+
+const tallRows = [
+  { base: 168, seed: 7 },
+  { base: 258, seed: 19 },
+  { base: 348, seed: 31 },
+];
+const lowRow = { base: 368, seed: 43 };
+
+export function Thumbnail({ label }: { label: string }) {
+  return (
+    <svg className="thumb__svg" viewBox="0 0 640 520" preserveAspectRatio="xMidYMid meet" role="img" aria-label={label}>
+      {/* dinding dan lantai */}
+      {/* dinding dan lantai dilebarkan melewati viewBox supaya bidang selalu penuh */}
+      <rect x="-800" y="-600" width="2240" height="1020" fill={LIME} />
+      <rect x="-800" y="420" width="2240" height="700" fill="#c4dc2a" />
+      <path d="M-800 420h2240" stroke={INK} strokeWidth="3" />
+
+      {/* rak tinggi */}
+      <rect x="72" y="74" width="236" height="352" rx="4" fill={PAPER} stroke={INK} strokeWidth="5" />
+      {tallRows.map((row) => (
+        <g key={row.seed}>
+          <Books books={fillRow(84, 296, row.base, 76, row.seed)} />
+          <path d={`M78 ${row.base + 2}h224`} stroke={INK} strokeWidth="6" />
+        </g>
+      ))}
+      <path d="M84 426v14M296 426v14" stroke={INK} strokeWidth="6" strokeLinecap="round" />
+
+      {/* papan nama digantung */}
+      <path d="M470 70l-76 50M470 70l76 50" stroke={INK} strokeWidth="2.5" fill="none" />
+      <circle cx="470" cy="68" r="5" fill={INK} />
+      <g transform="rotate(-2 470 160)">
+        <rect x="364" y="118" width="212" height="84" rx="6" fill={INK} />
+        <text x="470" y="154" textAnchor="middle" fontFamily="Syne, sans-serif" fontWeight="800" fontSize="20" textLength="176" lengthAdjust="spacingAndGlyphs" fill={LIME}>
+          TAMAN BACA
+        </text>
+        <text x="470" y="184" textAnchor="middle" fontFamily="Syne, sans-serif" fontWeight="700" fontSize="17" fill={PAPER}>
+          RW 05
+        </text>
+      </g>
+
+      {/* rak rendah dengan pot */}
+      <rect x="360" y="282" width="210" height="144" rx="4" fill={PAPER} stroke={INK} strokeWidth="5" />
+      <Books books={fillRow(370, 470, lowRow.base, 74, lowRow.seed)} />
+      <rect x="486" y="336" width="70" height="12" rx="2" fill="#ef7a5a" stroke={INK} strokeWidth="3" />
+      <rect x="490" y="324" width="62" height="12" rx="2" fill={GREY} stroke={INK} strokeWidth="3" />
+      <rect x="484" y="348" width="74" height="20" rx="2" fill={INK} stroke={INK} strokeWidth="3" />
+      <path d="M364 370h202" stroke={INK} strokeWidth="6" />
+      <path d="M498 282c-6-26 2-46 16-58M512 282c4-22 18-38 34-42M505 282c-14-14-34-18-48-12" stroke={INK} strokeWidth="3" fill="none" />
+      <path d="M514 224c10 4 14 14 10 24-10-2-14-12-10-24zM546 240c-2 10-12 16-22 12 2-10 12-14 22-12zM457 270c8-8 20-8 26 0-8 8-20 8-26 0z" fill="#5c8a2e" stroke={INK} strokeWidth="2.5" />
+      <path d="M488 260h46l-6 24h-34z" fill="#ef7a5a" stroke={INK} strokeWidth="3" />
+
+      {/* tikar dan buku terbuka */}
+      <path d="M150 452h340l50 58H100z" fill={PAPER} stroke={INK} strokeWidth="4" />
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <path key={i} d={`M${170 + i * 60} 452l${-14 + i * 8} 58`} stroke={GREY} strokeWidth="10" />
+      ))}
+      <path d="M150 452h340l50 58H100z" fill="none" stroke={INK} strokeWidth="4" />
+      <path d="M262 478c20-10 40-10 58 0 18-10 38-10 58 0v18c-20-8-40-8-58 2-18-10-38-10-58-2z" fill={PAPER} stroke={INK} strokeWidth="3.5" strokeLinejoin="round" />
+      <path d="M320 478v20M276 484c12-4 24-4 34 0M330 484c12-4 24-4 34 0M276 490c12-4 24-4 34 0" stroke={INK} strokeWidth="2" />
+    </svg>
+  );
+}
