@@ -3,93 +3,92 @@ import { parseEther, type ContractTransactionResponse } from "ethers";
 import { getContract, getSignerContract, Phase, type Campaign, type LedgerEntry } from "../lib/chain";
 import { CHAIN } from "../lib/config";
 import { bpsToPercent, dateOnly, dateTime, eth, percent, remaining } from "../lib/format";
-import { Addr, Ruler, Stamp, TxLink } from "./bits";
+import { Addr, Progress, Status } from "./bits";
+import { Illustration } from "./Illustration";
 
 type Wallet = { account: string | null; wrongChain: boolean };
 export type Run = (label: string, send: () => Promise<ContractTransactionResponse>) => Promise<boolean>;
 
-export function CampaignLedger({
-  campaigns,
-  ledger,
-  now,
-  wallet,
-  run,
-  busy,
-}: {
-  campaigns: Campaign[];
-  ledger: LedgerEntry[];
+function timeNote(c: Campaign, now: number): string {
+  if (c.phase === Phase.Withdrawn) return "selesai";
+  if (c.phase === Phase.Failed || Number(c.deadline) < now) return "sudah berakhir";
+  return remaining(c.deadline, now);
+}
+
+/** Kampanye yang sedang dibuka: ilustrasi besar, angka besar, lalu rincian dan tindakan. */
+export function Featured(props: {
+  campaign: Campaign;
+  entries: LedgerEntry[];
   now: number;
   wallet: Wallet;
   run: Run;
   busy: boolean;
 }) {
-  const [openId, setOpenId] = useState<bigint | null>(null);
-
-  useEffect(() => {
-    if (openId === null && campaigns.length > 0) setOpenId(campaigns[0].id);
-  }, [campaigns, openId]);
-
+  const c = props.campaign;
+  const p = percent(c.raised, c.target);
   return (
-    <div className="ledger" role="list">
-      <div className="ledger__head" aria-hidden="true">
-        <span>No.</span>
-        <span>Kampanye</span>
-        <span>Terkumpul / target</span>
-        <span>Tenggat</span>
-        <span>Status</span>
+    <article className="feature" aria-labelledby={`k-${c.id}`}>
+      <Illustration id={c.id} title={c.title} />
+      <div className="feature__body">
+        <p className="feature__meta">
+          <span className="mono">No. {c.id.toString().padStart(3, "0")}</span>
+          <Status phase={c.phase} />
+          <span>tenggat {dateOnly(c.deadline)}, {timeNote(c, props.now)}</span>
+        </p>
+        <h2 id={`k-${c.id}`} className="feature__title">{c.title}</h2>
+        <Progress raised={c.raised} target={c.target} />
+        <div className="feature__figures">
+          <div>
+            <span className="label">Terkumpul</span>
+            <span className="big">{eth(c.raised)} <em>ETH</em></span>
+          </div>
+          <div className="feature__pct">
+            <span className="label">Capaian</span>
+            <span className="big big--sm">{p.toLocaleString("id-ID", { maximumFractionDigits: 1 })}%</span>
+          </div>
+          <div className="feature__goal">
+            <span className="label">Target</span>
+            <span className="big">{eth(c.target)} <em>ETH</em></span>
+          </div>
+        </div>
+        <CampaignDetail {...props} />
       </div>
-      {campaigns.map((c) => {
-        const open = openId === c.id;
-        return (
-          <article key={c.id.toString()} className={`ledger__row${open ? " is-open" : ""}`} role="listitem">
-            <button
-              type="button"
-              className="ledger__summary"
-              aria-expanded={open}
-              onClick={() => setOpenId(open ? null : c.id)}
-            >
-              <span className="ledger__no mono">{c.id.toString().padStart(3, "0")}</span>
-              <span className="ledger__title">
-                <strong>{c.title}</strong>
-                <small>
-                  penerima <span className="mono">{c.beneficiary.slice(0, 6)}…{c.beneficiary.slice(-4)}</span> · potongan{" "}
-                  {bpsToPercent(c.feeBps)}
-                </small>
+    </article>
+  );
+}
+
+/** Kampanye lain dalam bentuk kartu kecil; klik untuk membukanya di atas. */
+export function CampaignCards({
+  campaigns,
+  now,
+  onOpen,
+}: {
+  campaigns: Campaign[];
+  now: number;
+  onOpen: (id: bigint) => void;
+}) {
+  return (
+    <ul className="cards">
+      {campaigns.map((c) => (
+        <li key={c.id.toString()}>
+          <button type="button" className="card" onClick={() => onOpen(c.id)}>
+            <Illustration id={c.id} title={c.title} compact />
+            <span className="card__top">
+              <span className="mono">No. {c.id.toString().padStart(3, "0")}</span>
+              <Status phase={c.phase} />
+            </span>
+            <strong className="card__title">{c.title}</strong>
+            <Progress raised={c.raised} target={c.target} thin />
+            <span className="card__nums">
+              <span>
+                <b>{eth(c.raised)}</b> dari {eth(c.target)} ETH
               </span>
-              <span className="ledger__money">
-                <span className="figure">
-                  {eth(c.raised)} <em>/ {eth(c.target)} ETH</em>
-                </span>
-                <Ruler raised={c.raised} target={c.target} compact />
-              </span>
-              <span className="ledger__date">
-                {dateOnly(c.deadline)}
-                <small>
-                  {c.phase === Phase.Withdrawn
-                    ? "selesai"
-                    : c.phase === Phase.Failed || Number(c.deadline) < now
-                      ? "berakhir"
-                      : remaining(c.deadline, now)}
-                </small>
-              </span>
-              <span className="ledger__status">
-                <Stamp phase={c.phase} />
-              </span>
-            </button>
-            {open && (
-              <CampaignDetail
-                campaign={c}
-                entries={ledger.filter((e) => e.campaignId === c.id)}
-                now={now}
-                wallet={wallet}
-                run={run}
-                busy={busy}
-              />
-            )}
-          </article>
-        );
-      })}
-    </div>
+              <span>{timeNote(c, now)}</span>
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -165,32 +164,11 @@ function CampaignDetail({
       <div className="detail__main">
         {c.description && <p className="detail__desc">{c.description}</p>}
 
-        <dl className="facts">
-          <div>
-            <dt>Terkumpul</dt>
-            <dd className="figure figure--lg">
-              {eth(c.raised)} <em>ETH</em>
-            </dd>
-          </div>
-          <div>
-            <dt>Target</dt>
-            <dd className="figure figure--lg">
-              {eth(c.target)} <em>ETH</em>
-            </dd>
-          </div>
-          <div>
-            <dt>Capaian</dt>
-            <dd className="figure figure--lg">{percent(c.raised, c.target).toLocaleString("id-ID", { maximumFractionDigits: 1 })}%</dd>
-          </div>
-          <div>
-            <dt>Donatur</dt>
-            <dd className="figure figure--lg">{donors}</dd>
-          </div>
-        </dl>
-        <Ruler raised={c.raised} target={c.target} />
-
+        <p className="detail__donors">
+          {donors} donatur · potongan operasional {bpsToPercent(c.feeBps)} · dibuka {dateOnly(c.createdAt)}
+        </p>
         <table className="parties">
-          <caption>Pihak yang tercatat di kontrak</caption>
+          <caption>Tercatat di kontrak</caption>
           <tbody>
             <tr>
               <th scope="row">Penggalang</th>
@@ -217,12 +195,11 @@ function CampaignDetail({
           </tbody>
         </table>
 
-        <History entries={entries} />
       </div>
 
-      <aside className="slip" aria-label="Tindakan">
+      <aside className="act" aria-label="Tindakan">
         {c.phase === Phase.Failed ? (
-          <div className="slip__section">
+          <div className="act__section">
             <h4>Rincian dana</h4>
             <dl className="split">
               <div>
@@ -237,7 +214,7 @@ function CampaignDetail({
             <p className="fine">Kampanye yang gagal tidak bisa dicairkan. Uangnya tetap di kontrak sampai tiap donatur menariknya sendiri.</p>
           </div>
         ) : (
-          <div className="slip__section">
+          <div className="act__section">
             <h4>{c.phase === Phase.Withdrawn ? "Hasil pencairan" : "Kalau dicairkan sekarang"}</h4>
             <dl className="split">
               <div>
@@ -254,7 +231,7 @@ function CampaignDetail({
         )}
 
         {canDonate && (
-          <form className="slip__section" onSubmit={donate} noValidate>
+          <form className="act__section" onSubmit={donate} noValidate>
             <h4>Ikut berdonasi</h4>
             <label className="field">
               <span>Jumlah (ETH testnet)</span>
@@ -275,7 +252,7 @@ function CampaignDetail({
               ))}
             </div>
             {amountError && <p className="field-error">{amountError}</p>}
-            <button className="btn btn--primary" type="submit" disabled={!canAct}>
+            <button className="btn btn--ink" type="submit" disabled={!canAct}>
               Kirim donasi
             </button>
             {!wallet.account && <p className="fine">Sambungkan wallet dulu untuk berdonasi.</p>}
@@ -284,7 +261,7 @@ function CampaignDetail({
         )}
 
         {c.phase === Phase.Funded && (
-          <div className="slip__section">
+          <div className="act__section">
             <h4>Pencairan</h4>
             <p className="fine">
               {isCreator
@@ -292,7 +269,7 @@ function CampaignDetail({
                 : "Hanya penggalang kampanye ini yang bisa mencairkan dana."}
             </p>
             <button
-              className="btn"
+              className="btn btn--line"
               type="button"
               disabled={!canAct || !isCreator}
               onClick={() => run(`Mencairkan dana kampanye #${c.id}`, async () => (await getSignerContract()).withdraw(c.id))}
@@ -303,14 +280,14 @@ function CampaignDetail({
         )}
 
         {c.phase === Phase.Failed && (
-          <div className="slip__section">
+          <div className="act__section">
             <h4>Tarik kembali donasi</h4>
             <p className="fine">
               Tenggat sudah lewat dan target tidak penuh. Donasi Anda di kampanye ini:{" "}
               <strong className="mono">{eth(myContribution, 6)} ETH</strong>
             </p>
             <button
-              className="btn"
+              className="btn btn--line"
               type="button"
               disabled={!canAct || myContribution === 0n}
               onClick={() => run(`Menarik donasi dari kampanye #${c.id}`, async () => (await getSignerContract()).refund(c.id))}
@@ -321,58 +298,18 @@ function CampaignDetail({
         )}
 
         {c.phase === Phase.Withdrawn && (
-          <div className="slip__section">
+          <div className="act__section">
             <h4>Selesai</h4>
             <p className="fine">Dana sudah dikirim ke penerima. Buktinya ada di riwayat transaksi kampanye ini.</p>
           </div>
         )}
 
         {wallet.account && myContribution > 0n && c.phase !== Phase.Failed && (
-          <p className="fine slip__mine">
+          <p className="fine act__mine">
             Donasi Anda di kampanye ini: <strong className="mono">{eth(myContribution, 6)} ETH</strong>
           </p>
         )}
       </aside>
-    </div>
-  );
-}
-
-function History({ entries }: { entries: LedgerEntry[] }) {
-  if (entries.length === 0) return null;
-  return (
-    <div className="history">
-      <h4>Riwayat kampanye ini</h4>
-      <table className="journal">
-        <thead>
-          <tr>
-            <th>Waktu</th>
-            <th>Jenis</th>
-            <th>Alamat</th>
-            <th className="num">ETH</th>
-            <th>Hash transaksi</th>
-          </tr>
-        </thead>
-        <tbody>
-          {entries.map((e) => (
-            <tr key={`${e.txHash}-${e.logIndex}`}>
-              <td data-label="Waktu">{e.timestamp ? dateTime(e.timestamp) : `blok ${e.blockNumber}`}</td>
-              <td data-label="Jenis">
-                <span className={`kind kind--${e.kind.toLowerCase()}`}>{e.kind}</span>
-              </td>
-              <td data-label="Alamat">
-                <Addr value={e.actor} />
-              </td>
-              <td data-label="ETH" className="num mono">
-                {e.kind === "Dibuka" ? <span className="muted">target {eth(e.amount)}</span> : eth(e.amount, 6)}
-                {e.fee !== undefined && e.fee > 0n && <small className="muted"> + biaya {eth(e.fee, 6)}</small>}
-              </td>
-              <td data-label="Hash">
-                <TxLink hash={e.txHash} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
     </div>
   );
 }

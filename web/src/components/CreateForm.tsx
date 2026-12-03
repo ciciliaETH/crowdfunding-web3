@@ -84,8 +84,8 @@ export function CreateForm({ wallet, run, busy }: { wallet: Wallet; run: Run; bu
   const canAct = wallet.account !== null && !wallet.wrongChain && !busy;
 
   return (
-    <form className="form-slip" onSubmit={submit} noValidate>
-      <div className="form-slip__grid">
+    <form className="cform" onSubmit={submit} noValidate>
+      <div className="cform__grid">
         <Field no="1" label="Nama kampanye" error={errors.title} wide>
           <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} placeholder="Buku cerita untuk taman baca RW 05" />
         </Field>
@@ -115,12 +115,12 @@ export function CreateForm({ wallet, run, busy }: { wallet: Wallet; run: Run; bu
           />
         </Field>
       </div>
-      <div className="form-slip__foot">
+      <div className="cform__foot">
         <p className="fine">
           Setelah terbit, nama, target, tenggat, penerima, dan potongan tidak bisa diubah oleh siapa pun, termasuk Anda sebagai
           penggalang.
         </p>
-        <button className="btn btn--primary" type="submit" disabled={!canAct}>
+        <button className="btn btn--lime" type="submit" disabled={!canAct}>
           Terbitkan kampanye
         </button>
       </div>

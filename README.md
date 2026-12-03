@@ -42,7 +42,7 @@ Fungsi: `createCampaign`, `donate`, `withdraw`, `refund`, dan fungsi baca `getCa
 | Hardhat | 3.24.0 + `hardhat-toolbox-mocha-ethers` 4.0.0 (Mocha, Chai, Ignition, verify) |
 | ethers.js | 6.17.0 (kontrak, uji, dan frontend) |
 | Frontend | React 19.3 + Vite 8.4 + TypeScript |
-| Huruf | Newsreader, Public Sans, IBM Plex Mono (di-*bundle* lewat Fontsource, tidak bergantung internet saat demo) |
+| Huruf | Syne, Figtree, IBM Plex Mono (di-*bundle* lewat Fontsource, tidak bergantung internet saat demo) |
 | Node.js | 22 LTS |
 | Jaringan | Sepolia (uji publik) dan Hardhat lokal (pengembangan) |
 | Penyimpanan metadata | judul dan deskripsi pendek disimpan di kontrak; tidak ada server, basis data, atau IPFS |

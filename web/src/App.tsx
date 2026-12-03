@@ -1,16 +1,33 @@
-import { useMemo } from "react";
-import { CampaignLedger } from "./components/Campaigns";
+import { useEffect, useMemo, useState } from "react";
+import { CampaignCards, Featured } from "./components/Campaigns";
 import { CreateForm } from "./components/CreateForm";
-import { Addr, SectionHead, TxLink } from "./components/bits";
-import { Phase } from "./lib/chain";
+import { Avatar, Fold, TxLink } from "./components/bits";
+import { Phase, type LedgerEntry } from "./lib/chain";
 import { CHAIN, CONTRACT_ADDRESS, IS_CONFIGURED, addressUrl, txUrl } from "./lib/config";
-import { dateTime, eth, shortAddr } from "./lib/format";
+import { eth, shortAddr } from "./lib/format";
 import { useChainData, useTx, useWallet } from "./lib/hooks";
 
 export default function App() {
   const wallet = useWallet();
   const data = useChainData();
   const { tx, busy, run, dismiss } = useTx(data.refresh);
+  const [openId, setOpenId] = useState<bigint | null>(null);
+  const [query, setQuery] = useState("");
+
+  // kampanye terbaru yang masih berjalan dibuka lebih dulu
+  useEffect(() => {
+    if (openId !== null || data.campaigns.length === 0) return;
+    const running = data.campaigns.find((c) => c.phase === Phase.Open || c.phase === Phase.Funded);
+    setOpenId((running ?? data.campaigns[0]).id);
+  }, [data.campaigns, openId]);
+
+  const featured = data.campaigns.find((c) => c.id === openId) ?? null;
+  const others = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return data.campaigns
+      .filter((c) => c.id !== openId)
+      .filter((c) => !q || c.title.toLowerCase().includes(q) || c.description.toLowerCase().includes(q));
+  }, [data.campaigns, openId, query]);
 
   const totals = useMemo(() => {
     let raised = 0n;
@@ -21,101 +38,74 @@ export default function App() {
       refunded += c.refunded;
       if (c.phase === Phase.Withdrawn) disbursed += c.raised;
     }
-    return { raised, disbursed, refunded, held: raised - disbursed - refunded };
-  }, [data.campaigns]);
+    const donors = new Set(data.ledger.filter((e) => e.kind === "Donasi").map((e) => e.actor.toLowerCase())).size;
+    return { raised, disbursed, refunded, held: raised - disbursed - refunded, donors };
+  }, [data.campaigns, data.ledger]);
+
+  function open(id: bigint) {
+    setOpenId(id);
+    document.getElementById("kampanye")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   return (
-    <>
-      <header className="masthead">
-        <div className="wrap masthead__inner">
-          <a className="wordmark" href="#top" aria-label="Buku Kas Terbuka, ke atas">
-            <span className="wordmark__seal" aria-hidden="true" />
+    <div className="page">
+      <header className="bar">
+        <div className="bar__inner">
+          <a className="wordmark" href="#kampanye">
+            <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+              <rect x="2" y="5" width="22" height="17" rx="3" fill="none" stroke="currentColor" strokeWidth="2.4" />
+              <path d="M2 11h22" stroke="currentColor" strokeWidth="2.4" />
+              <circle cx="13" cy="16.5" r="2.4" fill="currentColor" />
+            </svg>
             Buku Kas Terbuka
           </a>
-          <div className="masthead__right">
-            <span className={`net${wallet.wrongChain ? " net--warn" : ""}`}>
-              <span className="net__dot" aria-hidden="true" />
-              {wallet.wrongChain ? "Wallet di network lain" : CHAIN.name}
+          <label className="search">
+            <span className="sr-only">Cari kampanye</span>
+            <input type="search" placeholder="Cari kampanye" value={query} onChange={(e) => setQuery(e.target.value)} />
+          </label>
+          <nav className="bar__nav" aria-label="Bagian halaman">
+            <a href="#kampanye">Kampanye</a>
+            <a href="#riwayat">Riwayat</a>
+            <a href="#buka">Mulai kampanye</a>
+          </nav>
+          <div className="bar__wallet">
+            <span className={`net${wallet.wrongChain ? " net--warn" : ""}`} title="Network yang dipakai halaman ini">
+              {wallet.wrongChain ? "Network lain" : CHAIN.name}
             </span>
             {!wallet.installed ? (
-              <a className="btn btn--small" href="https://metamask.io/download/" target="_blank" rel="noreferrer">
+              <a className="btn btn--ink" href="https://metamask.io/download/" target="_blank" rel="noreferrer">
                 Pasang MetaMask
               </a>
             ) : wallet.account === null ? (
-              <button className="btn btn--small" type="button" onClick={wallet.connect}>
+              <button className="btn btn--ink" type="button" onClick={wallet.connect}>
                 Sambungkan wallet
               </button>
             ) : wallet.wrongChain ? (
-              <button className="btn btn--small btn--primary" type="button" onClick={wallet.switchChain}>
+              <button className="btn btn--ink" type="button" onClick={wallet.switchChain}>
                 Pindah ke {CHAIN.name}
               </button>
             ) : (
-              <span className="account mono" title={wallet.account}>
-                {shortAddr(wallet.account)}
+              <span className="account" title={wallet.account}>
+                <Avatar address={wallet.account} size={22} />
+                <span className="mono">{shortAddr(wallet.account)}</span>
               </span>
             )}
           </div>
         </div>
-        {wallet.error && <p className="wrap banner banner--error">{wallet.error}</p>}
+        {wallet.error && <p className="banner banner--error">{wallet.error}</p>}
       </header>
 
-      <main id="top">
-        <section className="wrap hero">
-          <div className="hero__text">
-            <p className="kicker">Buku kas donasi · testnet {CHAIN.name}</p>
-            <h1>
-              Catatan donasi yang <span className="underline">tidak bisa dihapus</span>, bahkan oleh pengelolanya.
-            </h1>
-            <p className="lede">
-              Semua kampanye di halaman ini tersimpan di satu smart contract. Target, tenggat, alamat penerima, dan potongan
-              biaya dikunci sejak kampanye dimulai. Tidak ada admin yang bisa mengubahnya, dan setiap angka bisa Anda cocokkan
-              sendiri di Etherscan.
+      <main className="layout">
+        <div className="layout__main" id="kampanye">
+          <div className="intro">
+            <h1>Kampanye</h1>
+            <p>
+              Donasi yang catatannya tidak bisa dihapus, bahkan oleh pengelolanya. Target, tenggat, penerima, dan potongan biaya
+              dikunci di smart contract sejak kampanye dimulai, dan setiap angka di halaman ini bisa Anda cocokkan sendiri di
+              Etherscan.
             </p>
-            <div className="hero__actions">
-              <a className="btn btn--primary" href="#kampanye">
-                Lihat kampanye
-              </a>
-              <a className="btn" href="#buka">
-                Mulai kampanye
-              </a>
-            </div>
           </div>
-          <ol className="rules" aria-label="Aturan kontrak">
-            <li>
-              <h3>Dana langsung ke penerima</h3>
-              <p>Penggalang hanya menekan tombol cair. Kontrak mengirim ETH ke alamat penerima yang dicatat sejak awal, bukan ke wallet penggalang.</p>
-            </li>
-            <li>
-              <h3>Potongan biaya paling banyak 10%</h3>
-              <p>Besarnya ditetapkan saat kampanye dimulai dan dipotong kontrak ketika dana cair. Angka di atas 10% langsung ditolak.</p>
-            </li>
-            <li>
-              <h3>Target tidak penuh, uang kembali</h3>
-              <p>Bila tenggat lewat dan target belum terpenuhi, dana tidak bisa dicairkan. Setiap donatur menarik kembali donasinya sendiri.</p>
-            </li>
-            <li>
-              <h3>Setiap gerak dana punya bukti</h3>
-              <p>Kampanye baru, donasi, pencairan, dan pengembalian dana masing-masing punya hash transaksi yang bisa dibuka siapa saja.</p>
-            </li>
-          </ol>
-        </section>
 
-        <section className="totals" aria-label="Ringkasan kas">
-          <div className="wrap totals__inner">
-            <Total label="Kampanye" value={data.campaigns.length.toString()} />
-            <Total label="Donasi masuk" value={eth(totals.raised)} unit="ETH" />
-            <Total label="Sudah cair" value={eth(totals.disbursed)} unit="ETH" />
-            <Total label="Dikembalikan" value={eth(totals.refunded)} unit="ETH" />
-            <Total label="Masih di kontrak" value={eth(totals.held)} unit="ETH" />
-          </div>
-        </section>
-
-        <section className="wrap section" id="kampanye">
-          <SectionHead no="I" title="Daftar kampanye">
-            <button className="link-btn" type="button" onClick={data.refresh} disabled={data.loading}>
-              Muat ulang
-            </button>
-          </SectionHead>
           {!IS_CONFIGURED ? (
             <Notice>
               Halaman ini belum tersambung ke kontrak. Isi <code>VITE_CONTRACT_ADDRESS</code> di <code>web/.env.local</code>{" "}
@@ -123,76 +113,91 @@ export default function App() {
             </Notice>
           ) : data.error ? (
             <Notice tone="error">{data.error}</Notice>
-          ) : data.loading ? (
-            <Notice>Membaca buku kas dari jaringan…</Notice>
-          ) : data.campaigns.length === 0 ? (
+          ) : data.loading && data.campaigns.length === 0 ? (
+            <Notice>Membaca data kampanye dari jaringan…</Notice>
+          ) : !featured ? (
             <Notice>Belum ada kampanye yang tercatat. Kampanye pertama bisa dimulai lewat formulir di bawah.</Notice>
           ) : (
-            <CampaignLedger
-              campaigns={data.campaigns}
-              ledger={data.ledger}
+            <Featured
+              key={featured.id.toString()}
+              campaign={featured}
+              entries={data.ledger.filter((e) => e.campaignId === featured.id)}
               now={data.now}
               wallet={wallet}
               run={run}
               busy={busy}
             />
           )}
-        </section>
 
-        <section className="wrap section" id="buka">
-          <SectionHead no="II" title="Mulai kampanye baru" />
-          <CreateForm wallet={wallet} run={run} busy={busy} />
-        </section>
-
-        <section className="wrap section" id="jurnal">
-          <SectionHead no="III" title="Jurnal transaksi">
-            <span className="muted">dibaca langsung dari event kontrak</span>
-          </SectionHead>
-          {data.ledger.length === 0 ? (
-            <Notice>Jurnal masih kosong.</Notice>
-          ) : (
-            <table className="journal journal--full">
-              <thead>
-                <tr>
-                  <th>Waktu</th>
-                  <th>Kampanye</th>
-                  <th>Jenis</th>
-                  <th>Alamat</th>
-                  <th className="num">ETH</th>
-                  <th>Hash transaksi</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.ledger.slice(0, 50).map((e) => (
-                  <tr key={`${e.txHash}-${e.logIndex}`}>
-                    <td data-label="Waktu">{e.timestamp ? dateTime(e.timestamp) : `blok ${e.blockNumber}`}</td>
-                    <td data-label="Kampanye" className="mono">
-                      #{e.campaignId.toString().padStart(3, "0")}
-                    </td>
-                    <td data-label="Jenis">
-                      <span className={`kind kind--${e.kind.toLowerCase()}`}>{e.kind}</span>
-                    </td>
-                    <td data-label="Alamat">
-                      <Addr value={e.actor} />
-                    </td>
-                    <td data-label="ETH" className="num mono">
-                      {e.kind === "Dibuka" ? <span className="muted">target {eth(e.amount)}</span> : eth(e.amount, 6)}
-                    </td>
-                    <td data-label="Hash">
-                      <TxLink hash={e.txHash} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          {data.campaigns.length > 1 && (
+            <section className="more" aria-labelledby="lain">
+              <div className="more__head">
+                <h2 id="lain">Kampanye lain</h2>
+                <span className="muted">{query ? `${others.length} cocok dengan "${query}"` : `${others.length} kampanye`}</span>
+              </div>
+              {others.length === 0 ? (
+                <p className="muted">Tidak ada kampanye lain yang judulnya cocok.</p>
+              ) : (
+                <CampaignCards campaigns={others} now={data.now} onOpen={open} />
+              )}
+            </section>
           )}
-        </section>
+        </div>
+
+        <aside className="layout__side">
+          <Fold title="Riwayat transaksi" defaultOpen>
+            <History ledger={data.ledger} titles={new Map(data.campaigns.map((c) => [c.id, c.title]))} currentId={openId} onRefresh={data.refresh} loading={data.loading} />
+          </Fold>
+          <Fold title="Statistik">
+            <dl className="stats">
+              <Stat label="Kampanye" value={data.campaigns.length.toString()} />
+              <Stat label="Donatur" value={totals.donors.toString()} />
+              <Stat label="Donasi masuk" value={eth(totals.raised)} unit="ETH" />
+              <Stat label="Sudah cair" value={eth(totals.disbursed)} unit="ETH" />
+              <Stat label="Dikembalikan" value={eth(totals.refunded)} unit="ETH" />
+              <Stat label="Masih di kontrak" value={eth(totals.held)} unit="ETH" />
+            </dl>
+          </Fold>
+          <Fold title="Aturan kontrak">
+            <ol className="rules">
+              <li>
+                <b>Dana langsung ke penerima.</b> Penggalang hanya menekan tombol cair. Kontrak mengirim ETH ke alamat penerima yang
+                dicatat sejak awal, bukan ke wallet penggalang.
+              </li>
+              <li>
+                <b>Potongan biaya paling banyak 10%.</b> Besarnya ditetapkan saat kampanye dimulai dan dipotong kontrak ketika dana
+                cair. Angka di atas 10% langsung ditolak.
+              </li>
+              <li>
+                <b>Target tidak penuh, uang kembali.</b> Bila tenggat lewat dan target belum terpenuhi, dana tidak bisa dicairkan.
+                Setiap donatur menarik kembali donasinya sendiri.
+              </li>
+              <li>
+                <b>Setiap gerak dana punya bukti.</b> Kampanye baru, donasi, pencairan, dan pengembalian dana masing-masing punya hash
+                transaksi yang bisa dibuka siapa saja.
+              </li>
+            </ol>
+          </Fold>
+        </aside>
       </main>
 
-      <footer className="colophon">
-        <div className="wrap colophon__inner">
+      <section className="create" id="buka" aria-labelledby="buka-judul">
+        <div className="create__inner">
+          <div className="create__intro">
+            <h2 id="buka-judul">Mulai kampanye</h2>
+            <p>
+              Isi tujuh kolom, lalu konfirmasi di MetaMask. Begitu terbit, kampanye tercatat di testnet {CHAIN.name} dan tidak bisa
+              diubah lagi.
+            </p>
+          </div>
+          <CreateForm wallet={wallet} run={run} busy={busy} />
+        </div>
+      </section>
+
+      <footer className="foot">
+        <div className="foot__inner">
           <div>
-            <p className="colophon__label">Kontrak</p>
+            <p className="foot__label">Kontrak</p>
             {IS_CONFIGURED ? (
               addressUrl(CONTRACT_ADDRESS) ? (
                 <a className="mono link" href={`${addressUrl(CONTRACT_ADDRESS)}#code`} target="_blank" rel="noreferrer">
@@ -232,18 +237,124 @@ export default function App() {
           )}
         </div>
       )}
-    </>
+    </div>
   );
 }
 
-function Total({ label, value, unit }: { label: string; value: string; unit?: string }) {
+const KIND_SIGN: Record<LedgerEntry["kind"], string> = {
+  Dibuka: "",
+  Donasi: "+",
+  Dicairkan: "−",
+  Dikembalikan: "−",
+};
+
+const dayFmt = new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const timeFmt = new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit" });
+
+function History({
+  ledger,
+  titles,
+  currentId,
+  onRefresh,
+  loading,
+}: {
+  ledger: LedgerEntry[];
+  titles: Map<bigint, string>;
+  currentId: bigint | null;
+  onRefresh: () => void;
+  loading: boolean;
+}) {
+  const [onlyCurrent, setOnlyCurrent] = useState(false);
+  const [all, setAll] = useState(false);
+  const rows = onlyCurrent && currentId !== null ? ledger.filter((e) => e.campaignId === currentId) : ledger;
+  const shown = all ? rows : rows.slice(0, 6);
+
+  const groups: { day: string; items: LedgerEntry[] }[] = [];
+  for (const e of shown) {
+    const day = e.timestamp ? dayFmt.format(new Date(e.timestamp * 1000)) : "Waktu belum terbaca";
+    const last = groups[groups.length - 1];
+    if (last && last.day === day) last.items.push(e);
+    else groups.push({ day, items: [e] });
+  }
+
   return (
-    <div className="total">
-      <span className="total__label">{label}</span>
-      <span className="total__value">
+    <div className="history" id="riwayat">
+      <div className="history__tools">
+        <div className="seg" role="group" aria-label="Saring riwayat">
+          <button type="button" aria-pressed={!onlyCurrent} onClick={() => setOnlyCurrent(false)}>
+            Semua kampanye
+          </button>
+          <button type="button" aria-pressed={onlyCurrent} onClick={() => setOnlyCurrent(true)} disabled={currentId === null}>
+            Kampanye ini
+          </button>
+        </div>
+        <button className="link-btn" type="button" onClick={onRefresh} disabled={loading}>
+          Muat ulang
+        </button>
+      </div>
+      {rows.length === 0 ? (
+        <p className="muted history__empty">Belum ada transaksi.</p>
+      ) : (
+        groups.map((g) => (
+          <div key={g.day} className="history__day">
+            <p className="history__date">{g.day}</p>
+            <ul>
+              {g.items.map((e) => (
+                <li key={`${e.txHash}-${e.logIndex}`} className={`hrow hrow--${e.kind.toLowerCase()}`}>
+                  <Avatar address={e.actor} />
+                  <span className="hrow__who">
+                    <span className="hrow__name">
+                      {addressUrl(e.actor) ? (
+                        <a className="mono" href={addressUrl(e.actor)!} target="_blank" rel="noreferrer" title={e.actor}>
+                          {shortAddr(e.actor)}
+                        </a>
+                      ) : (
+                        <span className="mono" title={e.actor}>
+                          {shortAddr(e.actor)}
+                        </span>
+                      )}
+                    </span>
+                    <span className="hrow__what">
+                      {e.kind} · No. {e.campaignId.toString().padStart(3, "0")} {titles.get(e.campaignId) ?? ""}
+                    </span>
+                    <span className="hrow__tx">
+                      {e.timestamp ? timeFmt.format(new Date(e.timestamp * 1000)) : `blok ${e.blockNumber}`} · <TxLink hash={e.txHash} />
+                    </span>
+                  </span>
+                  <span className="hrow__amt">
+                    {e.kind === "Dibuka" ? (
+                      <small>target {eth(e.amount)}</small>
+                    ) : (
+                      <>
+                        {KIND_SIGN[e.kind]}
+                        {eth(e.amount, 6)}
+                        {e.fee !== undefined && e.fee > 0n && <small>biaya {eth(e.fee, 6)}</small>}
+                      </>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      )}
+      {rows.length > 6 && (
+        <button className="btn btn--line btn--block" type="button" onClick={() => setAll(!all)}>
+          {all ? "Tampilkan lebih sedikit" : `Lihat semua (${rows.length})`}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function Stat({ label, value, unit }: { label: string; value: string; unit?: string }) {
+  return (
+    <div>
+      <dt>{label}</dt>
+      <dd>
         {value}
         {unit && <em> {unit}</em>}
-      </span>
+      </dd>
     </div>
   );
 }
