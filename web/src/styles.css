@@ -1899,3 +1899,24 @@ code,
 .dash .detail {
   grid-template-areas: "main" "act";
 }
+
+/* Mode gelap: tombol utama di luar bilah atas memakai lime agar kontras
+   dengan kotak gelap (#1d1e1a). Bilah atas tetap lime, jadi tombolnya tetap hitam. */
+@media (prefers-color-scheme: dark) {
+  .btn--ink {
+    background: var(--lime);
+    border-color: var(--lime);
+    color: #121212;
+  }
+  .btn--ink:hover:not(:disabled) {
+    background: #e4f76a;
+  }
+  .bar .btn--ink {
+    background: #121212;
+    border-color: #121212;
+    color: #fafaf7;
+  }
+  .bar .btn--ink:hover:not(:disabled) {
+    background: #2c2c2a;
+  }
+}

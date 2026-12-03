@@ -58,7 +58,7 @@ Nominal cepat diganti menjadi 0,001 / 0,005 / 0,01 karena faucet biasanya hanya 
 ## Detail lain
 
 - Kotak "Cari kampanye" di bilah atas benar-benar menyaring daftar kampanye lain berdasarkan judul dan deskripsi.
-- Mode gelap mengikuti pengaturan perangkat (`prefers-color-scheme`). Di mode gelap, bagian formulir berganti menjadi latar lime.
+- Mode gelap mengikuti pengaturan perangkat (`prefers-color-scheme`). Di mode gelap, tombol utama seperti "Kirim donasi" berganti lime dengan teks hitam agar tidak tenggelam di kotak gelap; tombol di bilah atas tetap hitam karena bilahnya lime. Formulir buat kampanye berlatar lime.
 - Di ponsel, kolom kanan pindah ke bawah daftar kampanye dan kotak pencarian turun ke baris kedua bilah atas.
 - Huruf di-*bundle* lewat Fontsource sehingga tampilan tetap sama saat demo tanpa internet.
 - Bahasa antarmuka Indonesia; angka memakai format `id-ID` (koma desimal). Istilah yang dipakai: "wallet", "wallet testnet", "ETH testnet".
