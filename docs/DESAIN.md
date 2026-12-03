@@ -1,4 +1,21 @@
-# Arah desain antarmuka (versi 3, 3 Desember 2026)
+# Arah desain antarmuka (versi 4, 3 Desember 2026)
+
+## Versi 4: langsung ke dashboard donasi
+
+Naufal menilai halaman versi 3 memuat terlalu banyak hal yang tidak penting dan meminta halaman langsung menjadi dashboard donasi. Yang dihapus: judul besar dan paragraf pembuka, panduan "baru pertama kali", ilustrasi kampanye, kotak pencarian, menu navigasi, panel Statistik dan Aturan kontrak, serta bagian formulir di bawah halaman.
+
+Yang tersisa hanya tiga kolom:
+
+| Kolom | Isi |
+|---|---|
+| Kiri | Daftar kampanye (judul, status, bilah kemajuan, terkumpul/target, sisa waktu). Kampanye arsip No. 001–003 tetap bisa dibuka lewat "Arsip" yang dilipat di bawah daftar |
+| Tengah | Kampanye terpilih: judul, kemajuan, cerita singkat, kotak donasi bertahap, tombol cairkan atau tarik kembali bila relevan, rincian pembagian dana dan alamat kontrak dalam lipatan |
+| Kanan | Riwayat transaksi dengan tautan hash ke Etherscan |
+
+Tombol "+ Buat kampanye" di bilah atas membuka formulir tujuh kolom di panel samping. Di ponsel, daftar kampanye menjadi deretan kartu yang bisa digeser, disusul detail dan riwayat. Aksen lime, huruf Syne dan Figtree, serta identikon alamat dari versi 3 tetap dipakai.
+
+Bagian di bawah ini adalah catatan versi 3 dan 3.1 yang menjadi dasar versi 4.
+
 
 ## Riwayat singkat
 

@@ -5,7 +5,6 @@ import { CHAIN, FAUCETS } from "../lib/config";
 import type { WalletState } from "../lib/hooks";
 import { bpsToPercent, dateOnly, dateTime, eth, percent, remaining } from "../lib/format";
 import { Addr, Progress, Status } from "./bits";
-import { Illustration } from "./Illustration";
 
 export type Run = (label: string, send: () => Promise<ContractTransactionResponse>) => Promise<boolean>;
 
@@ -30,7 +29,6 @@ export function Featured(props: {
   const dock = useDock(canDonate);
   return (
     <article className="feature" aria-labelledby={`k-${c.id}`} ref={dock.featureRef}>
-      <Illustration id={c.id} title={c.title} />
       <div className="feature__body">
         <p className="feature__meta">
           <span className="mono">No. {c.id.toString().padStart(3, "0")}</span>
@@ -41,12 +39,8 @@ export function Featured(props: {
         <Progress raised={c.raised} target={c.target} />
         <div className="feature__figures">
           <div>
-            <span className="label">Terkumpul</span>
+            <span className="label">Terkumpul · {p.toLocaleString("id-ID", { maximumFractionDigits: 1 })}%</span>
             <span className="big">{eth(c.raised)} <em>ETH</em></span>
-          </div>
-          <div className="feature__pct">
-            <span className="label">Capaian</span>
-            <span className="big big--sm">{p.toLocaleString("id-ID", { maximumFractionDigits: 1 })}%</span>
           </div>
           <div className="feature__goal">
             <span className="label">Target</span>
@@ -88,31 +82,31 @@ function useDock(enabled: boolean) {
   return { featureRef, show: enabled && featureIn && !boxIn };
 }
 
-/** Kampanye lain dalam bentuk kartu kecil; klik untuk membukanya di atas. */
-export function CampaignCards({
+/** Daftar kampanye di kolom kiri dashboard; yang sedang dibuka ditandai. */
+export function CampaignList({
   campaigns,
+  openId,
   now,
   onOpen,
 }: {
   campaigns: Campaign[];
+  openId: bigint | null;
   now: number;
   onOpen: (id: bigint) => void;
 }) {
   return (
-    <ul className="cards">
+    <ul className="clist">
       {campaigns.map((c) => (
         <li key={c.id.toString()}>
-          <button type="button" className="card" onClick={() => onOpen(c.id)}>
-            <Illustration id={c.id} title={c.title} compact />
-            <span className="card__top">
-              <span className="mono">No. {c.id.toString().padStart(3, "0")}</span>
+          <button type="button" className="crow" onClick={() => onOpen(c.id)} aria-current={openId === c.id}>
+            <span className="crow__top">
+              <strong className="crow__title">{c.title}</strong>
               <Status phase={c.phase} />
             </span>
-            <strong className="card__title">{c.title}</strong>
             <Progress raised={c.raised} target={c.target} thin />
-            <span className="card__nums">
+            <span className="crow__nums">
               <span>
-                <b>{eth(c.raised)}</b> dari {eth(c.target)} ETH
+                <b>{eth(c.raised)}</b> / {eth(c.target)} ETH
               </span>
               <span>{timeNote(c, now)}</span>
             </span>
@@ -249,6 +243,8 @@ function CampaignDetail({
         <p className="detail__donors">
           {donors} donatur · biaya operasional {bpsToPercent(c.feeBps)} · dibuka {dateOnly(c.createdAt)}
         </p>
+<details className="parties-wrap">
+          <summary>Alamat yang tercatat di kontrak</summary>
         <table className="parties">
           <caption>Tercatat di kontrak</caption>
           <tbody>
@@ -276,6 +272,7 @@ function CampaignDetail({
             </tr>
           </tbody>
         </table>
+        </details>
       </div>
     </div>
   );
@@ -356,8 +353,7 @@ function DonateBox({ campaign: c, wallet, run, busy }: { campaign: Campaign; wal
       {step === 1 && (
         <>
           <p className="fine">
-            Donasi dikirim dari wallet kripto. Pasang ekstensi MetaMask di Chrome (gratis, sekitar 2 menit), buat wallet, lalu
-            kembali ke halaman ini.
+            Donasi dikirim lewat MetaMask. Pasang ekstensinya di Chrome, buat wallet, lalu kembali ke sini.
           </p>
           <a className="btn btn--ink" href="https://metamask.io/download/" target="_blank" rel="noreferrer">
             Pasang MetaMask
@@ -370,7 +366,7 @@ function DonateBox({ campaign: c, wallet, run, busy }: { campaign: Campaign; wal
 
       {step === 2 && (
         <>
-          <p className="fine">Tekan Connect account supaya halaman ini bisa meminta MetaMask mengirim donasi. Tidak ada uang yang bergerak sebelum Anda menekan Konfirmasi di MetaMask.</p>
+          <p className="fine">Tidak ada uang yang bergerak sebelum Anda menekan Konfirmasi di MetaMask.</p>
           <button className="btn btn--ink" type="button" onClick={wallet.connect}>
             Connect account
           </button>
@@ -379,7 +375,7 @@ function DonateBox({ campaign: c, wallet, run, busy }: { campaign: Campaign; wal
 
       {step === 3 && (
         <>
-          <p className="fine">Wallet Anda masih di network lain. Kampanye ini ada di testnet {CHAIN.name}; MetaMask akan meminta izin untuk pindah.</p>
+          <p className="fine">Wallet Anda masih di network lain.</p>
           <button className="btn btn--ink" type="button" onClick={wallet.switchChain}>
             Pindah ke {CHAIN.name}
           </button>
@@ -389,8 +385,7 @@ function DonateBox({ campaign: c, wallet, run, busy }: { campaign: Campaign; wal
       {step === 4 && (
         <>
           <p className="fine">
-            Saldo ETH testnet di wallet ini masih 0. ETH testnet gratis dan tidak bernilai uang; ambil dari salah satu faucet di
-            bawah dengan menempelkan alamat wallet Anda.
+            Saldo ETH testnet Anda 0. Ambil gratis di faucet:
           </p>
           <ul className="faucets">
             {FAUCETS.map((f) => (

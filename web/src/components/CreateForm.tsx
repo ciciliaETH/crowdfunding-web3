@@ -16,7 +16,7 @@ function defaultDeadline(): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:00`;
 }
 
-export function CreateForm({ wallet, run, busy }: { wallet: WalletState; run: Run; busy: boolean }) {
+export function CreateForm({ wallet, run, busy, onDone }: { wallet: WalletState; run: Run; busy: boolean; onDone?: () => void }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [beneficiary, setBeneficiary] = useState("");
@@ -74,6 +74,7 @@ export function CreateForm({ wallet, run, busy }: { wallet: WalletState; run: Ru
       ),
     );
     if (done) {
+      onDone?.();
       setTitle("");
       setDescription("");
       setTarget("");
