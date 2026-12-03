@@ -14,11 +14,14 @@ export default function App() {
   const [openId, setOpenId] = useState<bigint | null>(null);
   const [query, setQuery] = useState("");
 
-  // kampanye terbaru yang masih berjalan dibuka lebih dulu
+  // Kampanye yang dibuka lebih dulu: yang masih berjalan dan sudah punya donasi
+  // (terbaru dulu). Bila tidak ada, kampanye dengan dana terkumpul terbesar.
+  // Kampanye kosong (0 donasi) tidak pernah dijadikan sorotan kecuali hanya itu yang ada.
   useEffect(() => {
     if (openId !== null || data.campaigns.length === 0) return;
-    const running = data.campaigns.find((c) => c.phase === Phase.Open || c.phase === Phase.Funded);
-    setOpenId((running ?? data.campaigns[0]).id);
+    const running = data.campaigns.find((c) => (c.phase === Phase.Open || c.phase === Phase.Funded) && c.raised > 0n);
+    const biggest = data.campaigns.reduce((a, c) => (c.raised > a.raised ? c : a), data.campaigns[0]);
+    setOpenId((running ?? biggest).id);
   }, [data.campaigns, openId]);
 
   const featured = data.campaigns.find((c) => c.id === openId) ?? null;
