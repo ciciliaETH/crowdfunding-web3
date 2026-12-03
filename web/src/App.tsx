@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { CampaignCards, Featured } from "./components/Campaigns";
+import { ArchiveList, CampaignCards, Featured } from "./components/Campaigns";
 import { CreateForm } from "./components/CreateForm";
 import { Avatar, Fold, TxLink } from "./components/bits";
 import { Phase, type LedgerEntry } from "./lib/chain";
-import { CHAIN, CONTRACT_ADDRESS, IS_CONFIGURED, addressUrl, txUrl } from "./lib/config";
+import { ARCHIVED_IDS, CHAIN, CONTRACT_ADDRESS, IS_CONFIGURED, addressUrl, txUrl } from "./lib/config";
 import { eth, shortAddr } from "./lib/format";
 import { useChainData, useTx, useWallet } from "./lib/hooks";
 
@@ -14,36 +14,42 @@ export default function App() {
   const [openId, setOpenId] = useState<bigint | null>(null);
   const [query, setQuery] = useState("");
 
+  // Kampanye arsip (pemeriksaan alur di awal) dipisah dari daftar utama.
+  const active = useMemo(() => data.campaigns.filter((c) => !ARCHIVED_IDS.has(c.id)), [data.campaigns]);
+  const archived = useMemo(() => data.campaigns.filter((c) => ARCHIVED_IDS.has(c.id)), [data.campaigns]);
+  const activeLedger = useMemo(() => data.ledger.filter((e) => !ARCHIVED_IDS.has(e.campaignId)), [data.ledger]);
+
   // Kampanye yang dibuka lebih dulu: yang masih berjalan dan sudah punya donasi
   // (terbaru dulu). Bila tidak ada, kampanye dengan dana terkumpul terbesar.
-  // Kampanye kosong (0 donasi) tidak pernah dijadikan sorotan kecuali hanya itu yang ada.
+  // Kampanye kosong dan kampanye arsip tidak dijadikan sorotan kecuali hanya itu yang ada.
   useEffect(() => {
     if (openId !== null || data.campaigns.length === 0) return;
-    const running = data.campaigns.find((c) => (c.phase === Phase.Open || c.phase === Phase.Funded) && c.raised > 0n);
-    const biggest = data.campaigns.reduce((a, c) => (c.raised > a.raised ? c : a), data.campaigns[0]);
+    const pool = active.length > 0 ? active : data.campaigns;
+    const running = pool.find((c) => (c.phase === Phase.Open || c.phase === Phase.Funded) && c.raised > 0n);
+    const biggest = pool.reduce((a, c) => (c.raised > a.raised ? c : a), pool[0]);
     setOpenId((running ?? biggest).id);
-  }, [data.campaigns, openId]);
+  }, [data.campaigns, active, openId]);
 
   const featured = data.campaigns.find((c) => c.id === openId) ?? null;
   const others = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return data.campaigns
+    return active
       .filter((c) => c.id !== openId)
       .filter((c) => !q || c.title.toLowerCase().includes(q) || c.description.toLowerCase().includes(q));
-  }, [data.campaigns, openId, query]);
+  }, [active, openId, query]);
 
   const totals = useMemo(() => {
     let raised = 0n;
     let disbursed = 0n;
     let refunded = 0n;
-    for (const c of data.campaigns) {
+    for (const c of active) {
       raised += c.raised;
       refunded += c.refunded;
       if (c.phase === Phase.Withdrawn) disbursed += c.raised;
     }
-    const donors = new Set(data.ledger.filter((e) => e.kind === "Donasi").map((e) => e.actor.toLowerCase())).size;
+    const donors = new Set(activeLedger.filter((e) => e.kind === "Donasi").map((e) => e.actor.toLowerCase())).size;
     return { raised, disbursed, refunded, held: raised - disbursed - refunded, donors };
-  }, [data.campaigns, data.ledger]);
+  }, [active, activeLedger]);
 
   function open(id: bigint) {
     setOpenId(id);
@@ -132,7 +138,7 @@ export default function App() {
             />
           )}
 
-          {data.campaigns.length > 1 && (
+          {(active.length > 1 || (featured !== null && ARCHIVED_IDS.has(featured.id) && active.length > 0)) && (
             <section className="more" aria-labelledby="lain">
               <div className="more__head">
                 <h2 id="lain">Kampanye lain</h2>
@@ -145,15 +151,17 @@ export default function App() {
               )}
             </section>
           )}
+
+          {archived.length > 0 && <ArchiveList campaigns={archived} openId={openId} onOpen={open} />}
         </div>
 
         <aside className="layout__side">
           <Fold title="Riwayat transaksi" defaultOpen>
-            <History ledger={data.ledger} titles={new Map(data.campaigns.map((c) => [c.id, c.title]))} currentId={openId} onRefresh={data.refresh} loading={data.loading} />
+            <History ledger={featured && ARCHIVED_IDS.has(featured.id) ? data.ledger : activeLedger} titles={new Map(data.campaigns.map((c) => [c.id, c.title]))} currentId={openId} onRefresh={data.refresh} loading={data.loading} />
           </Fold>
           <Fold title="Statistik">
             <dl className="stats">
-              <Stat label="Kampanye" value={data.campaigns.length.toString()} />
+              <Stat label="Kampanye" value={active.length.toString()} />
               <Stat label="Donatur" value={totals.donors.toString()} />
               <Stat label="Donasi masuk" value={eth(totals.raised)} unit="ETH" />
               <Stat label="Sudah cair" value={eth(totals.disbursed)} unit="ETH" />

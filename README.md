@@ -16,6 +16,8 @@ Aplikasi terdiri atas satu smart contract (`contracts/Crowdfunding.sol`) dan sat
 | Kode sumber terverifikasi | [Sourcify](https://sourcify.dev/server/repo-ui/11155111/0x0dBf067CaD808c78C4554d93e223602457835cC4), [Blockscout](https://eth-sepolia.blockscout.com/address/0x0dBf067CaD808c78C4554d93e223602457835cC4#code); Etherscan menyusul setelah ada API key |
 | Transaksi bukti | `docs/bukti-uji/sepolia-transaksi.md`, ringkasan gas dan penelusuran di `docs/PENGUJIAN.md` |
 
+Kampanye No. 001 sampai 003 adalah kampanye pemeriksaan alur (bukti Bab 4). Halaman web menaruhnya di bagian **Arsip** (daftar `ARCHIVE_BY_CONTRACT` di `web/src/lib/config.ts`), jadi tidak tampil sebagai sorotan tetapi tetap bisa dibuka. Empat kampanye demonstrasi dengan cerita yang wajar dibuat dengan `npm run kampanye:sepolia` (`scripts/kampanye-sepolia.ts`); semuanya memakai ETH testnet dan tidak mewakili lembaga nyata.
+
 Untuk mencoba, buka halaman web di Chrome yang memasang MetaMask, pilih jaringan Sepolia, dan pakai wallet testnet berisi ETH testnet (cara mendapatkannya ada di panduan Sepolia).
 
 ## Aturan yang ditegakkan kontrak

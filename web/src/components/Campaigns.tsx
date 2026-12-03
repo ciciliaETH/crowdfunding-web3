@@ -313,3 +313,41 @@ function CampaignDetail({
     </div>
   );
 }
+
+/** Kampanye arsip: daftar ringkas yang dilipat, tetap bisa dibuka satu per satu. */
+export function ArchiveList({
+  campaigns,
+  openId,
+  onOpen,
+}: {
+  campaigns: Campaign[];
+  openId: bigint | null;
+  onOpen: (id: bigint) => void;
+}) {
+  return (
+    <details className="archive">
+      <summary>
+        <span>Arsip</span>
+        <span className="muted">{campaigns.length} kampanye pertama di kontrak ini</span>
+      </summary>
+      <p className="fine archive__note">
+        Kampanye-kampanye ini dibuat saat kontrak baru terpasang, untuk memastikan donasi, pencairan, dan pengembalian dana
+        berjalan sesuai aturan. Catatannya tetap terbuka dan bisa dicocokkan di Etherscan.
+      </p>
+      <ul>
+        {campaigns.map((c) => (
+          <li key={c.id.toString()}>
+            <button type="button" onClick={() => onOpen(c.id)} aria-current={openId === c.id}>
+              <span className="mono">No. {c.id.toString().padStart(3, "0")}</span>
+              <span className="archive__title">{c.title}</span>
+              <Status phase={c.phase} />
+              <span className="archive__amt">
+                {eth(c.raised)} / {eth(c.target)} ETH
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}

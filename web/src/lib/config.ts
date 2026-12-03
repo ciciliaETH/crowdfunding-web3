@@ -44,3 +44,23 @@ export function txUrl(hash: string): string | null {
 export function addressUrl(address: string): string | null {
   return CHAIN.explorer ? `${CHAIN.explorer}/address/${address}` : null;
 }
+
+/**
+ * Kampanye arsip: kampanye pertama di kontrak yang dibuat untuk memeriksa alur
+ * donasi, pencairan, dan refund (dirujuk di Bab 4). Tetap bisa dibuka lewat
+ * bagian "Arsip", tetapi tidak dijadikan sorotan, tidak masuk daftar utama,
+ * riwayat, atau statistik. Bisa ditimpa dengan VITE_ARCHIVED_IDS=1,2,3.
+ */
+const ARCHIVE_BY_CONTRACT: Record<string, number[]> = {
+  "0x0dbf067cad808c78c4554d93e223602457835cc4": [1, 2, 3],
+};
+
+export const ARCHIVED_IDS: ReadonlySet<bigint> = new Set(
+  (env.VITE_ARCHIVED_IDS !== undefined
+    ? String(env.VITE_ARCHIVED_IDS)
+        .split(",")
+        .map((x) => Number(x.trim()))
+        .filter((x) => Number.isInteger(x) && x > 0)
+    : (ARCHIVE_BY_CONTRACT[CONTRACT_ADDRESS.toLowerCase()] ?? [])
+  ).map((x) => BigInt(x)),
+);
