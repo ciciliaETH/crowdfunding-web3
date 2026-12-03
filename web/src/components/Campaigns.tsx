@@ -150,6 +150,26 @@ export function CampaignPanel({
             </button>
           </div>
         )}
+
+        {c.phase !== Phase.Failed && (
+          <details className="act__section act__more" open={c.phase === Phase.Withdrawn}>
+            <summary>{c.phase === Phase.Withdrawn ? "Rincian pencairan" : "Ke mana dana ini pergi?"}</summary>
+            <dl className="split">
+              <div>
+                <dt>Ke penerima</dt>
+                <dd className="mono">{eth(c.raised - fee, 6)} ETH</dd>
+              </div>
+              <div>
+                <dt>Biaya operasional ({bpsToPercent(c.feeBps)})</dt>
+                <dd className="mono">{eth(fee, 6)} ETH</dd>
+              </div>
+            </dl>
+            <p className="fine">
+              Dihitung oleh smart contract dari dana yang terkumpul. Biaya lebih dari 10% ditolak kontrak, dan dana hanya bisa
+              cair bila target penuh.
+            </p>
+          </details>
+        )}
       </div>
     </article>
   );

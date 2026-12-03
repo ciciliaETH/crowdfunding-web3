@@ -115,3 +115,47 @@ export function Thumbnail({ label }: { label: string }) {
     </svg>
   );
 }
+
+/**
+ * Gambar sampul untuk kampanye selain taman baca (misalnya No. 001–003 yang dibuka
+ * lewat ?kampanye=N): kotak donasi berlubang dengan koin yang jatuh, ditambah nomor
+ * kampanye di papan kecil. Gaya garis dan warnanya sama dengan gambar taman baca.
+ */
+export function DonationBoxThumbnail({ label, no }: { label: string; no: string }) {
+  const coins = [
+    { x: 300, y: 96, r: 0 },
+    { x: 346, y: 150, r: 18 },
+    { x: 286, y: 188, r: -12 },
+  ];
+  return (
+    <svg className="thumb__svg" viewBox="0 0 640 520" preserveAspectRatio="xMidYMid meet" role="img" aria-label={label}>
+      <rect x="-800" y="-600" width="2240" height="1020" fill={LIME} />
+      <rect x="-800" y="420" width="2240" height="700" fill="#c4dc2a" />
+      <path d="M-800 420h2240" stroke={INK} strokeWidth="3" />
+
+      {/* koin jatuh */}
+      {coins.map((c, i) => (
+        <g key={i} transform={`rotate(${c.r} ${c.x} ${c.y})`}>
+          <ellipse cx={c.x} cy={c.y} rx="26" ry="26" fill="#f2c94c" stroke={INK} strokeWidth="4" />
+          <ellipse cx={c.x} cy={c.y} rx="14" ry="14" fill="none" stroke={INK} strokeWidth="3" />
+        </g>
+      ))}
+
+      {/* kotak donasi */}
+      <path d="M190 250l130-36 130 36-130 36z" fill={PAPER} stroke={INK} strokeWidth="5" strokeLinejoin="round" />
+      <path d="M190 250v150l130 36V286z" fill={GREY} stroke={INK} strokeWidth="5" strokeLinejoin="round" />
+      <path d="M450 250v150l-130 36V286z" fill={PAPER} stroke={INK} strokeWidth="5" strokeLinejoin="round" />
+      <path d="M290 246l60-16" stroke={INK} strokeWidth="10" strokeLinecap="round" />
+      <path d="M352 330l70-19v44l-70 19z" fill={INK} />
+      <path d="M362 342l50-14M362 354l34-9" stroke={LIME} strokeWidth="4" strokeLinecap="round" />
+
+      {/* papan nomor */}
+      <g transform="rotate(4 520 140)">
+        <rect x="462" y="108" width="128" height="62" rx="6" fill={INK} />
+        <text x="526" y="150" textAnchor="middle" fontFamily="Syne, sans-serif" fontWeight="800" fontSize="22" textLength="104" lengthAdjust="spacingAndGlyphs" fill={LIME}>
+          {no}
+        </text>
+      </g>
+    </svg>
+  );
+}

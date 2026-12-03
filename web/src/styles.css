@@ -1976,13 +1976,6 @@ code,
   height: 100%;
 }
 
-.thumb__plain {
-  display: grid;
-  place-items: center;
-  height: 100%;
-  font: 800 clamp(40px, 6vw, 80px) / 1 var(--display);
-  color: #121212;
-}
 
 .recent__head {
   display: flex;
@@ -2165,6 +2158,3 @@ code,
   column-gap: 12px;
 }
 
-.thumb:has(.thumb__plain) {
-  background: #ebebe6;
-}

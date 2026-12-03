@@ -13,6 +13,8 @@ Di layar laptop (tinggi minimal 640 px dan lebar di atas 900 px) halaman dikunci
 
 Kampanye yang tampil di Sepolia adalah No. 007 "Rak dan buku untuk taman baca RW 05". Kampanye lain, termasuk No. 001–003 yang dirujuk Bab 4, dibuka dengan alamat `?kampanye=N`. Tombol cairkan dan tarik kembali tetap ada dan hanya tampil bagi yang berhak.
 
+Kampanye selain taman baca (misalnya No. 001–003) memakai gambar sampul kotak donasi dengan koin dan papan nomor kampanye. Di bawah kotak donasi ada lipatan "Ke mana dana ini pergi?" berisi pembagian ke penerima dan biaya operasional; pada kampanye yang sudah cair lipatan ini bernama "Rincian pencairan" dan terbuka sendiri.
+
 Gambar sampul sengaja berupa ilustrasi, bukan foto: kampanye ini demonstrasi dengan ETH testnet, sehingga foto anak atau taman baca sungguhan akan memberi kesan lembaga nyata.
 
 ## Versi 4: langsung ke dashboard donasi

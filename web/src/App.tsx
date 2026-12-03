@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { CampaignPanel } from "./components/Campaigns";
-import { Thumbnail } from "./components/Thumbnail";
+import { DonationBoxThumbnail, Thumbnail } from "./components/Thumbnail";
 import { Avatar, TxLink } from "./components/bits";
 import type { Campaign, LedgerEntry } from "./lib/chain";
 import { CHAIN, CONTRACT_ADDRESS, IS_CONFIGURED, addressUrl, chosenCampaignId, txUrl } from "./lib/config";
@@ -87,9 +87,10 @@ export default function App() {
                 {BOOKISH.test(campaign.title) ? (
                   <Thumbnail label={`Gambar ilustrasi: ${campaign.title}`} />
                 ) : (
-                  <span className="thumb__plain" aria-hidden="true">
-                    No. {campaign.id.toString().padStart(3, "0")}
-                  </span>
+                  <DonationBoxThumbnail
+                    label={`Gambar ilustrasi kotak donasi: ${campaign.title}`}
+                    no={`No. ${campaign.id.toString().padStart(3, "0")}`}
+                  />
                 )}
               </figure>
               <Recent entries={entries} contractUrl={contractUrl} onRefresh={data.refresh} loading={data.loading} />
