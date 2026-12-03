@@ -6,6 +6,18 @@ Aplikasi terdiri atas satu smart contract (`contracts/Crowdfunding.sol`) dan sat
 
 ![Tampilan halaman](docs/tangkapan-layar/desktop-halaman-penuh.png)
 
+## Versi yang sudah berjalan
+
+| | |
+|---|---|
+| Halaman web | https://crowdfunding-skripsi.vercel.app |
+| Kontrak (Sepolia, chain ID 11155111) | [`0x0dBf067CaD808c78C4554d93e223602457835cC4`](https://sepolia.etherscan.io/address/0x0dBf067CaD808c78C4554d93e223602457835cC4) |
+| Blok deploy | 12261089 (3 Desember 2026) |
+| Kode sumber terverifikasi | [Sourcify](https://sourcify.dev/server/repo-ui/11155111/0x0dBf067CaD808c78C4554d93e223602457835cC4), [Blockscout](https://eth-sepolia.blockscout.com/address/0x0dBf067CaD808c78C4554d93e223602457835cC4#code); Etherscan menyusul setelah ada API key |
+| Transaksi bukti | `docs/bukti-uji/sepolia-transaksi.md`, ringkasan gas dan penelusuran di `docs/PENGUJIAN.md` |
+
+Untuk mencoba, buka halaman web di Chrome yang memasang MetaMask, pilih jaringan Sepolia, dan pakai wallet testnet berisi ETH testnet (cara mendapatkannya ada di panduan Sepolia).
+
 ## Aturan yang ditegakkan kontrak
 
 | Aturan | Cara penegakan |

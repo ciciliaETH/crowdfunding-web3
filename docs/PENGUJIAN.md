@@ -1,6 +1,6 @@
 # Hasil pengujian (bahan Bab 4)
 
-Semua angka di bawah berasal dari keluaran perintah yang tersimpan di `docs/bukti-uji/`. Pengujian dijalankan pada 2 Desember 2026 di jaringan Hardhat lokal (EDR, simulasi L1). Data Sepolia (alamat kontrak, hash transaksi, `gasUsed` dari *receipt*) belum ada karena kontrak belum di-deploy; tempatnya ditandai `[ISI]`.
+Semua angka di bawah berasal dari keluaran perintah yang tersimpan di `docs/bukti-uji/`. Pengujian dijalankan pada 2 Desember 2026 di jaringan Hardhat lokal (EDR, simulasi L1). Data Sepolia (bagian 3 dan 6) berasal dari deploy dan transaksi bukti yang dijalankan Naufal dari laptopnya pada 3 Desember 2026 dengan `npm run sepolia`; rincian mentah ada di `docs/bukti-uji/sepolia-transaksi.md`.
 
 Lingkungan: Node.js 22.23, Hardhat 3.24.0, solc 0.8.28 (optimizer 200 runs), OpenZeppelin Contracts 5.6.1, ethers 6.17.0, Slither 0.11.6.
 
@@ -69,15 +69,23 @@ Perintah: `npm run gas` (keluaran lengkap: `docs/bukti-uji/gas-lokal.txt`). Angk
 
 Ukuran bytecode: 5.449 byte. Biaya `createCampaign` bergantung pada panjang judul dan deskripsi karena keduanya disimpan di kontrak.
 
-Untuk Bab 4, angka utama sebaiknya `gasUsed` dari *receipt* transaksi Sepolia:
+### Gas di Sepolia
 
-| Fungsi | Hash transaksi Sepolia | gasUsed |
-|---|---|---|
-| deploy | [ISI] | [ISI] |
-| `createCampaign` | [ISI] | [ISI] |
-| `donate` | [ISI] | [ISI] |
-| `withdraw` | [ISI] | [ISI] |
-| `refund` | [ISI] | [ISI] |
+Angka berikut adalah `gasUsed` dari *receipt* transaksi Sepolia (kontrak `0x0dBf067CaD808c78C4554d93e223602457835cC4`, blok deploy 12261089).
+
+| Fungsi | Hash transaksi Sepolia | Blok | gasUsed | Gas lokal (pembanding) |
+|---|---|---|---|---|
+| deploy | [0x98c3a183c1…](https://sepolia.etherscan.io/tx/0x98c3a183c1705120fd4440f62aed1c78eef3624fe3cff3bc7c34a86b0e227751) | 12261089 | 8.744.900 | 1.254.184 |
+| `createCampaign` (kampanye A) | [0x2041ee6be4…](https://sepolia.etherscan.io/tx/0x2041ee6be4387717377bcd93bab0e59ce67a339be0a169a2d31c4003fc88340c) | 12261115 | 1.139.316 | 170.443–208.534 |
+| `createCampaign` (kampanye B) | [0xe49fde56be…](https://sepolia.etherscan.io/tx/0xe49fde56be4010ac6634688381c5d245f6932de9165c0c8f1a7f5102ab655779) | 12261119 | 1.028.820 | 170.443–208.534 |
+| `donate` (kampanye A) | [0x285500e030…](https://sepolia.etherscan.io/tx/0x285500e030f6f747a141a76c117c4e8540fa02f4f15ad18177aefb4303a4df93) | 12261117 | 248.873 | 38.633–72.833 |
+| `donate` (kampanye B) | [0x6a6fcd5d4c…](https://sepolia.etherscan.io/tx/0x6a6fcd5d4c383debe349de1319890fa0ab0289160d4f28c8f392261a51c4d1f7) | 12261120 | 248.873 | 38.633–72.833 |
+| `withdraw` | [0xdef4e67559…](https://sepolia.etherscan.io/tx/0xdef4e67559c5dc7092e97d98e31f01c1e8d38e741fc0bd9338e0a120fd385d71) | 12261118 | 435.797 | 52.404–61.997 |
+| `refund` | [0x2a1b317b59…](https://sepolia.etherscan.io/tx/0x2a1b317b594ebf45a3eeed757fd1c0cfe4347da2fa92af2077e5a9e1eb31e782) | 12261132 | 159.386 | 47.340–67.482 |
+
+Gas di Sepolia sekitar 3 sampai 7 kali angka lokal, padahal bytecode yang dijalankan sama. Jaringan lokal memakai aturan gas EVM `cancun` (sesuai `hardhat.config.ts`), sedangkan Sepolia sudah memakai aturan *hard fork* yang lebih baru. Dugaan terkuat adalah perubahan harga gas pada *hard fork* Glamsterdam yang sudah aktif di Sepolia; dugaan ini didukung log transfer ETH dari alamat sistem `0xff…fe` yang muncul di *receipt* `withdraw`, fitur yang tidak ada di `cancun`. Sumber yang ditemukan baru berita sekunder, jadi di naskah tulis sebagai kemungkinan dan cari rujukan primer (EIP terkait) sebelum dipakai: `[RUJUKAN?: perubahan harga gas Glamsterdam di Sepolia]`. Biaya dalam ETH testnet sangat kecil karena harga gas Sepolia rendah (0,000000016 sampai 1 gwei), misalnya deploy hanya 0,0000000001399184 ETH testnet.
+
+Kedua `donate` mendapat `gasUsed` sama persis (248.873) karena keduanya donasi pertama dari alamat yang sama ke kampanye baru, sehingga menulis slot penyimpanan yang sama jenisnya.
 
 ## 4. Analisis statis Slither
 
@@ -116,12 +124,16 @@ Yang belum diuji dan perlu diulang Naufal di Sepolia dengan MetaMask asli: konek
 
 | Aksi di aplikasi | Hash transaksi | Event di tab Logs Etherscan | Nilai di aplikasi = nilai di Etherscan? |
 |---|---|---|---|
-| Buat kampanye | [ISI] | `CampaignCreated` | [ISI] |
-| Donasi | [ISI] | `Donated` | [ISI] |
-| Pencairan | [ISI] | `Withdrawn` (net + fee) | [ISI] |
-| Refund | [ISI] | `Refunded` | [ISI] |
+| Buat kampanye B | [0xe49fde56be…](https://sepolia.etherscan.io/tx/0xe49fde56be4010ac6634688381c5d245f6932de9165c0c8f1a7f5102ab655779) | `CampaignCreated` | Ya: kampanye 003 "Uji Sepolia B" tampil di aplikasi dengan hash yang sama |
+| Donasi 0,001 ETH ke B | [0x6a6fcd5d4c…](https://sepolia.etherscan.io/tx/0x6a6fcd5d4c383debe349de1319890fa0ab0289160d4f28c8f392261a51c4d1f7) | `Donated` | Ya: jurnal aplikasi mencatat donasi 0,001 dengan hash yang sama |
+| Pencairan kampanye A | [0xdef4e67559…](https://sepolia.etherscan.io/tx/0xdef4e67559c5dc7092e97d98e31f01c1e8d38e741fc0bd9338e0a120fd385d71) | `Withdrawn`: net 0,0019 ETH ke `0xD691…2e47`, fee 0,0001 ETH ke `0x588d…D470` | Event cocok dengan pembagian 95/5 dari 0,002 ETH; tampilan di aplikasi [ISI: dicek Naufal] |
+| Refund B | [0x2a1b317b59…](https://sepolia.etherscan.io/tx/0x2a1b317b594ebf45a3eeed757fd1c0cfe4347da2fa92af2077e5a9e1eb31e782) | `Refunded` | Ya: jurnal aplikasi mencatat "Dikembalikan" 0,001 dengan hash yang sama |
 
-Alamat kontrak: [ISI]. Status verified: [ISI].
+Pencocokan di atas dilakukan pada 3 Desember 2026 dengan membuka https://crowdfunding-skripsi.vercel.app dan halaman transaksi Etherscan berdampingan. Untuk Bab 4, Naufal perlu mengulanginya sendiri dan mengambil tangkapan layar pasangan aplikasi dan Etherscan.
+
+Alamat kontrak: `0x0dBf067CaD808c78C4554d93e223602457835cC4` ([Etherscan](https://sepolia.etherscan.io/address/0x0dBf067CaD808c78C4554d93e223602457835cC4)). Status verified: berhasil di [Sourcify](https://sourcify.dev/server/repo-ui/11155111/0x0dBf067CaD808c78C4554d93e223602457835cC4) dan [Blockscout](https://eth-sepolia.blockscout.com/address/0x0dBf067CaD808c78C4554d93e223602457835cC4#code); verifikasi Etherscan belum, menunggu API key Etherscan (`npx hardhat verify --network sepolia 0x0dBf067CaD808c78C4554d93e223602457835cC4`).
+
+Catatan: run pertama skrip bukti terhenti setelah membuat kampanye ID 1 ([0x06933272ca…](https://sepolia.etherscan.io/tx/0x06933272ca9435b846ee6d9b1fe26ae1925fa13711a48840b346b02be7febdf8)) karena node RPC publik menjawab `campaignCount()` dengan data blok lama, sehingga donasi dikirim ke ID 0 dan ditolak `CampaignNotFound(0)`. Skrip diubah agar membaca ID dari event `CampaignCreated`; run kedua (kampanye 2 dan 3) berhasil. Kampanye 1 tetap ada di kontrak tanpa donasi, karena data di blockchain tidak dapat dihapus.
 
 ## 7. Catatan perbaikan selama pengembangan
 
