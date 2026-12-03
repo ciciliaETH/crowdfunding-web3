@@ -109,20 +109,35 @@ if (balance < needed) {
 type Row = { langkah: string; hash: string; blok: number };
 const rows: Row[] = [];
 
-async function send(langkah: string, txp: Promise<{ hash: string; wait: () => Promise<unknown> }>) {
+type SentTx = { hash: string; wait: () => Promise<unknown> };
+
+/**
+ * Mengirim satu transaksi dengan percobaan ulang (maks 6 kali, jeda 10 detik).
+ * `make` dipanggil ulang hanya bila pengiriman sendiri gagal (misalnya RPC
+ * menolak estimasi gas). Bila transaksi sudah punya hash tetapi menunggu
+ * receipt-nya gagal, skrip hanya menunggu hash yang sama lagi agar donasi
+ * tidak terkirim dua kali.
+ */
+async function send(langkah: string, make: () => Promise<SentTx>) {
+  let hash: string | null = null;
   for (let attempt = 1; ; attempt++) {
     try {
-      const tx = await txp;
-      await tx.wait();
-      const r = await provider.getTransactionReceipt(tx.hash);
-      if (!r || r.status !== 1) throw new Error(`Transaksi ${tx.hash} gagal`);
-      rows.push({ langkah, hash: tx.hash, blok: r.blockNumber });
-      console.log(`  ✓ ${langkah}: ${tx.hash}`);
+      if (hash === null) {
+        const tx = await make();
+        hash = tx.hash;
+        await tx.wait();
+      }
+      const r = await provider.waitForTransaction(hash, 1, 120_000);
+      if (!r) throw new Error(`Receipt ${hash} belum tersedia`);
+      if (r.status !== 1) throw new Error(`Transaksi ${hash} gagal (status 0)`);
+      rows.push({ langkah, hash, blok: r.blockNumber });
+      console.log(`  ✓ ${langkah}: ${hash}`);
       return r;
     } catch (err) {
-      if (attempt >= 3) throw err;
-      console.log(`  … ${langkah} gagal (${(err as Error).message.slice(0, 80)}), coba lagi`);
-      await new Promise((res) => setTimeout(res, 5000));
+      const msg = (err as Error).message;
+      if (attempt >= 6 || /status 0/.test(msg)) throw err;
+      console.log(`  … ${langkah} percobaan ${attempt} gagal (${msg.slice(0, 80)}), coba lagi 10 detik lagi`);
+      await new Promise((res) => setTimeout(res, 10_000));
     }
   }
 }
@@ -130,7 +145,7 @@ async function send(langkah: string, txp: Promise<{ hash: string; wait: () => Pr
 // 1. tiga wallet donatur sementara
 const temps = [1, 2, 3].map(() => ethers.Wallet.createRandom().connect(provider));
 for (const [i, w] of temps.entries()) {
-  await send(`Isi wallet donatur ${i + 1} (${w.address.slice(0, 8)}…)`, signer.sendTransaction({ to: w.address, value: fund[i] }));
+  await send(`Isi wallet donatur ${i + 1} (${w.address.slice(0, 8)}…)`, () => signer.sendTransaction({ to: w.address, value: fund[i] }));
 }
 const donors = [signer, ...temps];
 
@@ -144,13 +159,13 @@ for (const p of PLANS) {
   const ops = p.feeBps > 0 ? ethers.Wallet.createRandom().address : ethers.ZeroAddress;
   const receipt = await send(
     `Buat kampanye "${p.title}"`,
-    cf.createCampaign(beneficiary, ops, p.feeBps, e(p.target), BigInt(now + p.days * DAY), p.title, p.description),
+    () => cf.createCampaign(beneficiary, ops, p.feeBps, e(p.target), BigInt(now + p.days * DAY), p.title, p.description),
   );
   // ID dibaca dari event, bukan dari campaignCount(), karena RPC publik bisa tertinggal satu blok
   const log = receipt.logs.map((l) => iface.parseLog(l)).find((l) => l?.name === "CampaignCreated");
   const id: bigint = log!.args[0];
   for (const [d, amount] of p.donations) {
-    await send(`Donasi ${amount} ke No. ${id}`, cf.connect(donors[d]).donate(id, { value: e(amount) }));
+    await send(`Donasi ${amount} ke No. ${id}`, () => cf.connect(donors[d]).donate(id, { value: e(amount) }));
   }
 }
 
