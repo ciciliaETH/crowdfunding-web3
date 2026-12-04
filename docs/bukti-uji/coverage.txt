@@ -1,0 +1,69 @@
+No contracts to compile
+
+Running Solidity tests
+
+
+Running Mocha tests
+
+
+  Crowdfunding
+    createCampaign
+      ✔ UT-01 membuat kampanye dengan parameter valid (43ms)
+      ✔ UT-02 menolak target 0
+      ✔ UT-03 menolak tenggat di masa lalu atau tepat saat ini
+      ✔ UT-03b menolak tenggat lebih dari 365 hari
+      ✔ UT-04 menolak biaya operasional di atas 10% (1001 bps) dan menerima tepat 10%
+      ✔ UT-05 menolak alamat penerima manfaat nol
+      ✔ UT-05b menolak biaya > 0 tanpa dompet operasional, dan mengabaikan dompet bila biaya 0
+      ✔ UT-05c memvalidasi panjang judul dan deskripsi
+    donate
+      ✔ UT-06 donasi valid menambah raised dan kontribusi, memancarkan Donated
+      ✔ UT-07 menolak donasi 0 ETH
+      ✔ UT-08 menerima donasi tepat pada tenggat dan menolak sesudahnya
+      ✔ UT-09 menolak donasi ke ID kampanye yang tidak ada
+      ✔ UT-08b donasi melebihi target tetap diterima sebelum tenggat dan fase menjadi Funded
+    withdraw
+      ✔ UT-10 menolak pencairan oleh akun selain penggalang
+      ✔ UT-11 menolak pencairan sebelum target tercapai
+      ✔ UT-12 pencairan membagi dana: 95% ke penerima manfaat, 5% ke dompet operasional
+      ✔ UT-12b pencairan dengan biaya 0% mengirim seluruh dana ke penerima manfaat
+      ✔ UT-12c pencairan tetap boleh setelah tenggat bila target tercapai
+      ✔ UT-13 menolak pencairan kedua kali
+      ✔ UT-18 menolak donasi setelah dana dicairkan
+      ✔ UT-13b membatalkan seluruh pencairan bila penerima manfaat menolak ETH (TransferFailed)
+    refund
+      ✔ UT-14 mengembalikan donasi dengan jumlah persis saat kampanye gagal
+      ✔ UT-15 menolak refund kedua kali
+      ✔ UT-16 menolak refund saat target tercapai (sebelum maupun sesudah pencairan)
+      ✔ UT-16b menolak refund sebelum tenggat lewat (termasuk tepat pada tenggat)
+      ✔ UT-15b menolak refund dari akun yang tidak pernah berdonasi
+      ✔ UT-16c menolak pencairan setelah kampanye berstatus gagal
+    keamanan
+      ✔ UT-17a serangan reentrancy pada refund gagal; saldo kontrak tetap benar
+      ✔ UT-17b serangan reentrancy pada withdraw gagal; dana kampanye lain utuh
+      ✔ UT-19 invarian: saldo kontrak = Σ(raised − refunded) kampanye yang belum dicairkan (44ms)
+    fungsi baca
+      ✔ UT-20 getCampaign, contributionOf, phaseOf, previewSplit menolak ID yang tidak ada
+
+
+  31 passing (380ms)
+
+
+31 passing (31 mocha)
+
+Saved html report to /home/user/crowdfunding-web3/coverage/html
+╔═════════════════════════════════════════════════════════════════════════════════╗
+║                                 Coverage Report                                 ║
+╚═════════════════════════════════════════════════════════════════════════════════╝
+╔═════════════════════════════════════════════════════════════════════════════════╗
+║ File Coverage                                                                   ║
+╟────────────────────────────────────────┬────────┬─────────────┬─────────────────╢
+║ File Path                              │ Line % │ Statement % │ Uncovered Lines ║
+╟────────────────────────────────────────┼────────┼─────────────┼─────────────────╢
+║ contracts/Crowdfunding.sol             │ 100.00 │ 100.00      │ -               ║
+║ contracts/mocks/ReentrancyAttacker.sol │ 100.00 │ 100.00      │ -               ║
+╟────────────────────────────────────────┼────────┼─────────────┼─────────────────╢
+║ Total                                  │ 100.00 │ 100.00      │                 ║
+╚════════════════════════════════════════╧════════╧═════════════╧═════════════════╝
+
+

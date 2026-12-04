@@ -1,37 +1,37 @@
 {
-  "homepage": "naufalajah.tech",
-  "name": "react-app",
-  "version": "0.1.0",
+  "name": "crowdfunding-web3",
+  "version": "2.0.0",
   "private": true,
-  "dependencies": {
-    "gh-pages": "^2.1.1",
-    "react": "^16.14.0",
-    "react-dom": "^16.14.0",
-    "react-router-dom": "^5.0.1",
-    "react-scripts": "3.1.1",
-    "web3": "^1.2.1"
-  },
+  "type": "module",
+  "description": "DApp crowdfunding donasi terdesentralisasi (Ethereum Sepolia) - skripsi Sistem Informasi UNSIKA",
   "scripts": {
-    "predeploy": "npm run build",
-    "deploy": "gh-pages -d build",
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "coverage": "hardhat test --coverage",
+    "gas": "hardhat test --gas-stats",
+    "node": "hardhat node",
+    "deploy:local": "hardhat ignition deploy ignition/modules/Crowdfunding.ts --network localhost",
+    "deploy:sepolia": "hardhat ignition deploy ignition/modules/Crowdfunding.ts --network sepolia --verify",
+    "seed:local": "hardhat run scripts/seed.ts --network localhost",
+    "export-abi": "node scripts/export-abi.mjs",
+    "sepolia": "bash scripts/sepolia.sh",
+    "kampanye:sepolia": "hardhat run scripts/kampanye-sepolia.ts --network sepolia"
   },
-  "eslintConfig": {
-    "extends": "react-app"
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox-mocha-ethers": "^4.0.0",
+    "@types/chai": "^5.2.3",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^26.6.11",
+    "chai": "^6.3.0",
+    "ethers": "^6.17.0",
+    "hardhat": "^3.24.0",
+    "mocha": "^12.0.3",
+    "typescript": "^7.0.2"
   },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.6.1"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

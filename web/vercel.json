@@ -1,0 +1,3 @@
+{
+  "rewrites": [{ "source": "/buat", "destination": "/buat/index.html" }]
+}
