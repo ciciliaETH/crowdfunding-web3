@@ -1,4 +1,19 @@
-# Arah desain antarmuka (versi 5, 3 Desember 2026)
+# Arah desain antarmuka (versi 6, 4 Desember 2026)
+
+## Versi 6: huruf dan warna baru
+
+Naufal menilai versi 5 masih terlihat seperti buatan AI dan meminta huruf diganti. Syne (huruf judul lebar) dan aksen lime memang sering muncul di templat halaman kripto, begitu pula ilustrasi datar bergaris tebal. Tata letak versi 5 (satu kampanye, satu layar, tanpa buat kampanye) tidak berubah; yang diganti tampilannya.
+
+| Unsur | Versi 5 | Versi 6 | Alasan |
+|---|---|---|---|
+| Huruf | Syne untuk judul dan angka, Figtree untuk teks | IBM Plex Sans untuk semua teks, IBM Plex Mono untuk angka ETH, alamat, dan hash | Satu keluarga huruf yang lazim di produk teknis; angka bergaya mono dibaca seperti catatan kas dan sejajar per digit |
+| Warna | Lime terang, bilah atas lime | Latar kertas hangat `#f6f4ef`, teks `#1c1c1a`, satu aksen hijau tua `#1f5a3e` untuk tombol, status berjalan, dan bilah kemajuan | Warna kalem yang tidak bersaing dengan isi; hijau tua dibaca sebagai "aman/berjalan" |
+| Bentuk | Sudut membulat, garis tepi tebal 3 px, label status berbentuk pil | Sudut hampir siku (4 px), garis rambut 1 px, status berupa titik kecil dan teks | Mengurangi kesan kartu templat |
+| Gambar sampul | Ilustrasi berwarna terang dengan garis hitam tebal | Ilustrasi yang sama dengan warna tinta cetak (hijau tua, merah bata, oker, biru batu) di dinding plester dan lantai kayu, garis 2 px | Lebih tenang dan menyatu dengan halaman |
+| Identikon | Latar lime | Latar abu hangat, hijau pucat, krem | Mengikuti palet baru |
+
+Mode gelap memakai latar `#161614`, aksen hijau muda `#86c7a0`, dan gambar sampul yang sedikit diredupkan.
+
 
 ## Versi 5: satu halaman, satu kampanye
 

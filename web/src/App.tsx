@@ -35,10 +35,9 @@ export default function App() {
       <header className="bar">
         <div className="bar__inner">
           <span className="wordmark">
-            <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
-              <rect x="2" y="5" width="22" height="17" rx="3" fill="none" stroke="currentColor" strokeWidth="2.4" />
-              <path d="M2 11h22" stroke="currentColor" strokeWidth="2.4" />
-              <circle cx="13" cy="16.5" r="2.4" fill="currentColor" />
+            <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="4" fill="var(--accent)" />
+              <path d="M8 9h7a3 3 0 0 1 3 3v12a2.5 2.5 0 0 0-2.5-2.5H8zM24 9h-3.5a2.5 2.5 0 0 0-2.5 2.5M24 9v12.5h-6" fill="none" stroke="var(--accent-ink)" strokeWidth="2.2" strokeLinejoin="round" />
             </svg>
             Buku Kas Terbuka
           </span>
