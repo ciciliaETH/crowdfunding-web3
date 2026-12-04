@@ -12,6 +12,8 @@ Naufal menilai versi 5 masih terlihat seperti buatan AI dan meminta huruf digant
 | Gambar sampul | Ilustrasi berwarna terang dengan garis hitam tebal | Ilustrasi yang sama dengan warna tinta cetak (hijau tua, merah bata, oker, biru batu) di dinding plester dan lantai kayu, garis 2 px | Lebih tenang dan menyatu dengan halaman |
 | Identikon | Latar lime | Latar abu hangat, hijau pucat, krem | Mengikuti palet baru |
 
+Formulir pembuatan kampanye kembali tersedia (keputusan Naufal, 4 Desember 2026) di halaman terpisah `/buat`, ditautkan dari kaki halaman utama dengan teks kecil "Buat kampanye". Halaman utama tetap satu kampanye tanpa tombol buat di bilah atas. Formulirnya tujuh kolom bernomor seperti versi 3, dengan gaya versi 6, label tombol mengikuti keadaan wallet ("Connect account dulu", "Pindah ke … dulu", "Terbitkan kampanye"), dan peringatan agar cerita singkat tidak memuat nama lengkap, nomor HP, atau alamat rumah. Setelah terbit, halaman menampilkan tautan ke kampanye baru (`/?kampanye=N`). Saat build, `index.html` disalin ke `buat/index.html` (`web/vite.config.ts`) supaya alamat `/buat` terbuka di hosting statis.
+
 Mode gelap memakai latar `#161614`, aksen hijau muda `#86c7a0`, dan gambar sampul yang sedikit diredupkan.
 
 
